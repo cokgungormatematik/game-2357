@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Android build outputs & local config
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+
+# Release signing secrets (NEVER commit!)
+*.jks
+*.keystore
+android/keystore.properties
