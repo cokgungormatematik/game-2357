@@ -8,9 +8,14 @@ android/build/
 android/app/build/
 android/local.properties
 
-# Release signing secrets (NEVER commit!)
+# Release signing secrets & build outputs (NEVER commit!)
 *.jks
 *.p12
 *.keystore
+*.apk
+*.aab
 android/keystore.properties
 dist/
+dist-signed/
+dist-apk/
+play-store-yukle/
