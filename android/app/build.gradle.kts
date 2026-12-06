@@ -17,7 +17,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.game2357.puzzle"
+        applicationId = "com.cokgungormatematik.game2357"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

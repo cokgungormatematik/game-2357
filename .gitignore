@@ -10,5 +10,7 @@ android/local.properties
 
 # Release signing secrets (NEVER commit!)
 *.jks
+*.p12
 *.keystore
 android/keystore.properties
+dist/
