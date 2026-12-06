@@ -10,7 +10,7 @@
   const STORAGE_KEY = 'numcrush_progress_v1';
   const MAX_CAMPAIGN_LEVEL = 60;
   const MAX_LIVES = 5;
-  const LIFE_REGEN_MS = 3 * 60 * 1000;
+  const LIFE_REGEN_MS = 30 * 60 * 1000;
   const STAR_CHEST_MILESTONES = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180];
 
   function createDefaultBoosters() {

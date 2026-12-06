@@ -1353,70 +1353,45 @@ html[data-theme="dark"] .board-cell-bg--pillar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  padding: 2px 0;
+  padding: 6px 2px 2px;
 }
 
 .booster-btn {
   position: relative;
-  padding: 11px 10px 12px;
-  border-radius: 16px;
+  min-width: 0;
+  padding: 9px 6px 8px;
+  border-radius: 15px;
   background: var(--surface);
-  border: 2px solid rgba(79, 110, 247, 0.28);
-  box-shadow:
-    0 4px 0 rgba(79, 110, 247, 0.2),
-    0 6px 14px rgba(15, 23, 42, 0.08);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: transform 110ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 110ms ease;
+  gap: 3px;
+  overflow: visible;
+  transition: transform 110ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 #btn-booster-hammer {
-  background: linear-gradient(180deg, #FFFFFF, #EEF2FF);
-  border-color: rgba(79, 110, 247, 0.42);
-  box-shadow:
-    0 4px 0 rgba(79, 110, 247, 0.28),
-    0 6px 14px rgba(79, 110, 247, 0.12);
+  border-color: rgba(79, 110, 247, 0.34);
 }
 
 #btn-booster-plus {
-  background: linear-gradient(180deg, #FFFFFF, #ECFDF5);
-  border-color: rgba(16, 185, 129, 0.45);
-  box-shadow:
-    0 4px 0 rgba(16, 185, 129, 0.28),
-    0 6px 14px rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.36);
 }
 
 #btn-booster-shuffle {
-  background: linear-gradient(180deg, #FFFFFF, #F5F3FF);
-  border-color: rgba(124, 93, 250, 0.42);
-  box-shadow:
-    0 4px 0 rgba(124, 93, 250, 0.28),
-    0 6px 14px rgba(124, 93, 250, 0.12);
+  border-color: rgba(124, 93, 250, 0.34);
 }
 
-html[data-theme="dark"] #btn-booster-hammer {
-  background: linear-gradient(180deg, #252E47, #1E253B);
-  border-color: rgba(99, 132, 255, 0.52);
-  box-shadow: 0 4px 0 rgba(46, 71, 184, 0.55);
-}
-
-html[data-theme="dark"] #btn-booster-plus {
-  background: linear-gradient(180deg, #1A3330, #162826);
-  border-color: rgba(52, 211, 153, 0.48);
-  box-shadow: 0 4px 0 rgba(5, 150, 105, 0.5);
-}
-
-html[data-theme="dark"] #btn-booster-shuffle {
-  background: linear-gradient(180deg, #2B2447, #221C3A);
-  border-color: rgba(167, 139, 250, 0.5);
-  box-shadow: 0 4px 0 rgba(109, 40, 217, 0.5);
+html[data-theme="dark"] .booster-btn {
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
 }
 
 .booster-btn:not(:disabled):active {
-  transform: translateY(3px) scale(0.98);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+  transform: scale(0.96);
 }
 
 .booster-btn:disabled {
@@ -1428,33 +1403,65 @@ html[data-theme="dark"] #btn-booster-shuffle {
 
 .booster-btn--active {
   border-color: var(--accent) !important;
-  background: rgba(79, 110, 247, 0.18) !important;
-  box-shadow:
-    0 0 0 3px var(--accent),
-    0 6px 16px rgba(79, 110, 247, 0.28) !important;
-  transform: translateY(-1px);
+  background: rgba(79, 110, 247, 0.12) !important;
+  box-shadow: 0 0 0 2.5px var(--accent), 0 6px 14px rgba(79, 110, 247, 0.2) !important;
 }
 
 .booster-btn__icon {
-  font-size: 1.15rem;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
   line-height: 1;
 }
 
+.booster-btn__icon--hammer {
+  color: #4F6EF7;
+}
+
+.booster-btn__icon--plus {
+  color: #10B981;
+}
+
+.booster-btn__icon--shuffle {
+  color: #7C5DFA;
+}
+
+html[data-theme="dark"] .booster-btn__icon--hammer {
+  color: #748FFC;
+}
+
+html[data-theme="dark"] .booster-btn__icon--plus {
+  color: #34D399;
+}
+
+html[data-theme="dark"] .booster-btn__icon--shuffle {
+  color: #A78BFA;
+}
+
 .booster-btn__name {
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 750;
   letter-spacing: -0.01em;
+  color: var(--ink);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .booster-btn__count {
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #4F6EF7;
   color: #FFFFFF;
-  font-size: 0.76rem;
+  border: 2px solid var(--bg);
+  font-size: 0.68rem;
   font-weight: 850;
   display: grid;
   place-items: center;

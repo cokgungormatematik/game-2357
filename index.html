@@ -16,12 +16,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=8" />
-  <script defer src="src/levels.js?v=8"></script>
-  <script defer src="src/engine.js?v=8"></script>
-  <script defer src="src/storage.js?v=8"></script>
-  <script defer src="src/audio.js?v=8"></script>
-  <script defer src="src/app.js?v=8"></script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <script defer src="src/levels.js?v=11"></script>
+  <script defer src="src/engine.js?v=11"></script>
+  <script defer src="src/storage.js?v=11"></script>
+  <script defer src="src/audio.js?v=11"></script>
+  <script defer src="src/app.js?v=11"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -51,7 +51,7 @@
           <button id="btn-lives-home" class="lives-pill" type="button" title="Can Hakkı" aria-label="Can Hakkı">
             <span class="lives-pill__heart" aria-hidden="true">♥</span>
             <strong id="home-lives-count" class="lives-pill__count">5/5</strong>
-            <span id="home-lives-timer" class="lives-pill__timer" hidden>03:00</span>
+            <span id="home-lives-timer" class="lives-pill__timer" hidden>30:00</span>
           </button>
           <button id="btn-how-to-home" class="icon-btn" type="button" title="Nasıl Oynanır?" aria-label="Nasıl Oynanır?">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -138,7 +138,7 @@
           <button id="btn-lives-game" class="lives-pill lives-pill--compact" type="button" title="Can Hakkı" aria-label="Can Hakkı">
             <span class="lives-pill__heart" aria-hidden="true">♥</span>
             <strong id="game-lives-count" class="lives-pill__count">5</strong>
-            <span id="game-lives-timer" class="lives-pill__timer" hidden>03:00</span>
+            <span id="game-lives-timer" class="lives-pill__timer" hidden>30:00</span>
           </button>
           <button id="btn-hint" class="icon-btn" type="button" title="İpucu" aria-label="İpucu Göster">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -204,17 +204,39 @@
 
       <div class="booster-bar" aria-label="Güçlendiriciler">
         <button id="btn-booster-hammer" class="booster-btn" type="button" title="Çekiç: Seçtiğin tek küpü kırar (hamle harcamaz)">
-          <span class="booster-btn__icon" aria-hidden="true">🔨</span>
+          <span class="booster-btn__icon booster-btn__icon--hammer" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="4" y="4" width="20" height="20" rx="7" fill="currentColor" fill-opacity="0.12" />
+              <path d="M13.2 13.8L7.6 19.4a1.6 1.6 0 0 0 2.26 2.26l5.6-5.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11.7 9.6l4.7-3.1a1.4 1.4 0 0 1 1.75.17l3.18 3.18a1.4 1.4 0 0 1-.08 2.06l-2.85 2.49a1.4 1.4 0 0 1-1.91-.06l-4.88-4.88a1.2 1.2 0 0 1 .09-1.86Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M21.5 6.5l1.3-1.3M22.8 10.5h1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </span>
           <span class="booster-btn__name">Çekiç</span>
           <strong id="booster-count-hammer" class="booster-btn__count">2</strong>
         </button>
         <button id="btn-booster-plus" class="booster-btn" type="button" title="+1 Büyüt: Seçtiğin sayıyı 1 artırır (hamle harcamaz)">
-          <span class="booster-btn__icon" aria-hidden="true">➕</span>
+          <span class="booster-btn__icon booster-btn__icon--plus" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="4" y="5" width="20" height="19" rx="6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" />
+              <path d="M8.5 14.5h5M11 12v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M16.4 12.2l1.8-1.4v7.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M14 2.5v2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
           <span class="booster-btn__name">+1 Büyüt</span>
           <strong id="booster-count-plus" class="booster-btn__count">2</strong>
         </button>
         <button id="btn-booster-shuffle" class="booster-btn" type="button" title="Karıştır: Tahtayı ücretsiz karıştırır">
-          <span class="booster-btn__icon" aria-hidden="true">🔀</span>
+          <span class="booster-btn__icon booster-btn__icon--shuffle" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="4" y="4" width="20" height="20" rx="7" fill="currentColor" fill-opacity="0.12" />
+              <path d="M7.5 10.2h2.2c1.6 0 2.6.9 3.7 2.6l1.2 1.9c1.1 1.7 2.1 2.6 3.7 2.6h2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18.4 15.1l2.5 2.2-2.5 2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M7.5 17.3h2.2c1.2 0 2.1-.5 2.9-1.5M15.4 11.7c.8-1 1.7-1.5 2.9-1.5h2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18.4 8l2.5 2.2-2.5 2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
           <span class="booster-btn__name">Karıştır</span>
           <strong id="booster-count-shuffle" class="booster-btn__count">2</strong>
         </button>
@@ -351,7 +373,7 @@
           <span class="howto-badge howto-badge--heart">♥</span>
           <div>
             <strong>Can Hakkı (5 ♥)</strong>
-            <p>Bölümü kazanırsan can kaybetmezsin. Hamlen biterse 1 can eksilir; her 3 dakikada 1 can otomatik yenilenir.</p>
+            <p>Bölümü kazanırsan can kaybetmezsin. Hamlen biterse 1 can eksilir; her 30 dakikada 1 can otomatik yenilenir.</p>
           </div>
         </div>
       </div>

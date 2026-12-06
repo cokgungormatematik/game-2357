@@ -81,7 +81,7 @@ test('recordEndlessStats, setTheme, and setMuted persist monotonically and accur
 
 test('Lives system consumes, regenerates over time, prevents going below 0, and refills', () => {
   assert.equal(MAX_LIVES, 5);
-  assert.equal(LIFE_REGEN_MS, 180000);
+  assert.equal(LIFE_REGEN_MS, 1800000);
 
   const store = new ProgressStore(createMemoryAdapter());
   const t0 = 1_000_000;
@@ -99,7 +99,7 @@ test('Lives system consumes, regenerates over time, prevents going below 0, and 
   assert.equal(res.progress.lastLifeLostAt, t0);
 
   // Countdown before 1st life regens
-  assert.equal(store.getMsUntilNextLife(t0 + 60_000), 120_000);
+  assert.equal(store.getMsUntilNextLife(t0 + 60_000), LIFE_REGEN_MS - 60_000);
 
   // After 1 regen interval (+180,000ms), 1 life regenerates -> 4 lives
   const afterOne = store.syncLives(t0 + LIFE_REGEN_MS + 5_000);
