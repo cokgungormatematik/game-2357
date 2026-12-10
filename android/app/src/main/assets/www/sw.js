@@ -1,15 +1,15 @@
 /* 2357 — Offline-first Service Worker for PWA & Google Play TWA */
-const CACHE_NAME = '2357-v15';
+const CACHE_NAME = '2357-v16';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
+  './styles.css?v=16',
   './manifest.json',
-  './src/levels.js?v=15',
-  './src/engine.js?v=15',
-  './src/storage.js?v=15',
-  './src/audio.js?v=15',
-  './src/app.js?v=15',
+  './src/levels.js?v=16',
+  './src/engine.js?v=16',
+  './src/storage.js?v=16',
+  './src/audio.js?v=16',
+  './src/app.js?v=16',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
@@ -41,6 +41,27 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  const isHtml =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  if (isHtml) {
+    // Network-first for HTML so updates appear immediately on refresh
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
