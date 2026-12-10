@@ -3,8 +3,8 @@
 
   if (typeof document === 'undefined') return;
 
-  const { WORLDS, CAMPAIGN_LEVELS, ENDLESS_LEVEL, getLevelById, countLevelIce } = globalThis.NumCrushLevels;
-  const { ROWS, COLS, SPECIAL, MatchEngine, posKey } = globalThis.NumCrushEngine;
+  const { WORLDS, CAMPAIGN_LEVELS, ENDLESS_LEVEL, getLevelById, countLevelIce, getLevelEquation } = globalThis.NumCrushLevels;
+  const { ROWS, COLS, SPECIAL, OPERATOR, MatchEngine, posKey } = globalThis.NumCrushEngine;
   const { ProgressStore, MAX_LIVES, STAR_CHEST_MILESTONES } = globalThis.NumCrushStorage;
   const { SoundEngine } = globalThis.NumCrushAudio;
 
@@ -567,6 +567,9 @@
         hudIceGoalCard: document.getElementById('hud-ice-goal-card'),
         hudGoalTile2Badge: document.getElementById('hud-goal-tile2-badge'),
         hudIceCount: document.getElementById('hud-ice-count'),
+        equationBar: document.getElementById('equation-bar'),
+        equationExpr: document.getElementById('equation-expr'),
+        equationReward: document.getElementById('equation-reward'),
 
         btnBoosterHammer: document.getElementById('btn-booster-hammer'),
         btnBoosterPlus: document.getElementById('btn-booster-plus'),
@@ -1295,8 +1298,13 @@
       this.state.level = level;
       this.state.activeBooster = null;
       this.engine.setMask(level.shape || null);
+      this.engine.setOperatorChance(level.id === 0 ? 0.05 : level.id >= 4 ? 0.07 : 0);
       this._initIceGrid(level);
       this._buildBoardBackground(level.shape || null);
+      const eq = getLevelEquation ? getLevelEquation(level) : null;
+      this.state.equation = eq
+        ? { ...eq, filled: eq.needs.map(() => false), solved: false }
+        : null;
       this.state.board = this.engine.createInitialBoard(level.maxSpawnValue);
       this.state.score = 0;
       this.state.displayedScore = 0;
@@ -1334,8 +1342,52 @@
       this._renderLivesUI();
       this._renderBoostersUI();
       this._renderHud(true);
+      this._renderEquationBar();
       this._renderBoard({ instant: true, entering: true });
       this._scheduleAutoHint();
+    }
+
+    _renderEquationBar() {
+      const bar = this.el.equationBar;
+      if (!bar) return;
+      const eq = this.state.equation;
+      if (!eq) {
+        bar.hidden = true;
+        return;
+      }
+      bar.hidden = false;
+      bar.classList.toggle('equation-bar--solved', Boolean(eq.solved));
+      if (this.el.equationExpr) {
+        this.el.equationExpr.innerHTML = '';
+        for (const part of eq.parts) {
+          if (typeof part === 'string') {
+            const span = document.createElement('span');
+            span.className = 'equation-bar__op';
+            span.textContent = part;
+            this.el.equationExpr.appendChild(span);
+          } else {
+            const idx = part.slot;
+            const val = eq.needs[idx];
+            const isFilled = Boolean(eq.filled[idx]);
+            const chip = document.createElement('span');
+            chip.className = `equation-slot${isFilled ? ' equation-slot--filled' : ''}`;
+            chip.textContent = isFilled ? String(val) : '?';
+            chip.title = `Hedef sayı: ${val}`;
+            if (isFilled) {
+              chip.style.background = TILE_PALETTE[Math.min(12, val)] || '#4F6EF7';
+              if (val === 3 || val === 6) {
+                chip.style.color = '#1E293B';
+              }
+            }
+            this.el.equationExpr.appendChild(chip);
+          }
+        }
+      }
+      if (this.el.equationReward) {
+        this.el.equationReward.textContent = eq.solved
+          ? '✓ ÇÖZÜLDÜ'
+          : `+${eq.rewardScore} · +${eq.rewardMoves} Hamle`;
+      }
     }
 
     _renderBoostersUI() {
@@ -1749,11 +1801,18 @@
         tile.special === SPECIAL.ROW || tile.special === SPECIAL.COLUMN
           ? '<span class="tile__sweep" aria-hidden="true"></span>'
           : '';
+      const opHtml =
+        !isPrism && tile.op === OPERATOR.MUL2
+          ? '<span class="tile__op tile__op--mul2" aria-hidden="true">×2</span>'
+          : !isPrism && tile.op === OPERATOR.PLUS2
+            ? '<span class="tile__op tile__op--plus2" aria-hidden="true">+2</span>'
+            : '';
       face.innerHTML =
         buildGlyphSvg(tile.value, tile.special) +
         sweepHtml +
         buildTierAccentsHtml(tile.value, tile.special) +
         `<span class="tile__num">${isPrism ? '✦' : tile.value}</span>` +
+        opHtml +
         buildSpecialOverlaySvg(tile.special);
 
       el.appendChild(face);
@@ -2132,6 +2191,12 @@
           if (comboStep >= 4) {
             this.fx.burstConfetti(28);
           }
+        } else if (pendingStep.mul2Triggered > 0) {
+          this._showBanner('×2 ÇARPAN BONUSU!', 1100, 'floating-banner--combo3');
+        } else if (pendingStep.plus2Triggered > 0) {
+          this._showBanner('+2 SIÇRAMA!', 1100, 'floating-banner--combo3');
+        } else if (pendingStep.primeForged && pendingStep.primeForged.length > 0) {
+          this._showBanner(`ASAL BONUS ${pendingStep.primeForged[0]}!`, 1050, 'floating-banner--combo2');
         } else if (pendingStep.squareMatches > 0 && pendingStep.specialActivations === 0) {
           this._showBanner('2×2 KARE! (+80)', 1000, 'floating-banner--combo2');
         }
@@ -2144,15 +2209,48 @@
 
         this.state.score += pendingStep.pointsEarned;
         let goalUpdated = false;
+        let eqChanged = false;
+        let eqJustSolved = false;
         const targetVal = this.state.level.targetTileValue;
         const targetVal2 = this.state.level.targetTile2Value;
+        const eq = this.state.equation;
         for (const [valStr, cnt] of Object.entries(pendingStep.forgedValueCounts || {})) {
           const val = Number(valStr);
           this.state.forgedCounts[val] = (this.state.forgedCounts[val] || 0) + cnt;
           if (val === targetVal || val === targetVal2) goalUpdated = true;
+          if (eq && !eq.solved) {
+            let remaining = cnt;
+            for (let i = 0; i < eq.needs.length && remaining > 0; i++) {
+              if (!eq.filled[i] && eq.needs[i] === val) {
+                eq.filled[i] = true;
+                remaining -= 1;
+                eqChanged = true;
+              }
+            }
+          }
           if (val > this.state.highestTile) {
             this.state.highestTile = val;
           }
+        }
+        if (eq && !eq.solved && eq.filled.every(Boolean)) {
+          eq.solved = true;
+          eqJustSolved = true;
+          this.state.score += eq.rewardScore;
+          if (this.state.movesLeft !== null) {
+            this.state.movesLeft += eq.rewardMoves;
+          }
+        }
+        if (eqChanged || eqJustSolved) {
+          this._renderEquationBar();
+        }
+        if (eqJustSolved) {
+          this.fx.burstConfetti(32);
+          this.sound.playBonusTick(2);
+          this._showBanner(
+            `DENKLEM ÇÖZÜLDÜ! +${eq.rewardScore} · +${eq.rewardMoves} HAMLE`,
+            1450,
+            'floating-banner--combo4'
+          );
         }
 
         this.state.clearingKeys = new Set();

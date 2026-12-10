@@ -19,6 +19,18 @@
     PRISM: 'prism',
   });
 
+  const OPERATOR = Object.freeze({
+    NONE: null,
+    MUL2: 'mul2',
+    PLUS2: 'plus2',
+  });
+
+  const PRIME_BONUS_VALUES = new Set([5, 7, 11]);
+
+  function isPrimeBonusValue(val) {
+    return PRIME_BONUS_VALUES.has(val);
+  }
+
   function posKey(row, col) {
     return `${row},${col}`;
   }
@@ -37,6 +49,11 @@
       this.rng = typeof options.rng === 'function' ? options.rng : Math.random;
       this.nextId = 1;
       this.mask = null;
+      this.operatorChance = 0;
+    }
+
+    setOperatorChance(chance) {
+      this.operatorChance = Math.max(0, Math.min(0.25, Number(chance) || 0));
     }
 
     /**
@@ -71,14 +88,20 @@
       return 1 + Math.floor(this.rng() * cap);
     }
 
-    createTile(value, row, col, special = SPECIAL.NONE) {
+    createTile(value, row, col, special = SPECIAL.NONE, op = null) {
       return {
         id: this._allocId(),
         value,
         row,
         col,
         special,
+        op,
       };
+    }
+
+    _rollOperator() {
+      if (!this.operatorChance || this.rng() >= this.operatorChance) return null;
+      return this.rng() < 0.55 ? OPERATOR.MUL2 : OPERATOR.PLUS2;
     }
 
     cloneBoard(board) {
@@ -604,14 +627,27 @@
       const anchorKeys = new Set();
       const forgedValueCounts = {};
       let upgradeBonus = 0;
+      let plus2Triggered = 0;
+      const primeForged = [];
 
       for (const g of groups) {
         const aKey = posKey(g.anchor.row, g.anchor.col);
         if (anchorKeys.has(aKey)) continue;
         anchorKeys.add(aKey);
 
+        let hasPlus2 = false;
+        for (const k of g.cellKeys) {
+          const p = parseKey(k);
+          const gt = board[p.row][p.col];
+          if (gt && gt.op === OPERATOR.PLUS2) {
+            hasPlus2 = true;
+            break;
+          }
+        }
+        if (hasPlus2) plus2Triggered += 1;
+
         const isPrism = g.spawnSpecial === SPECIAL.PRISM;
-        const newValue = isPrism ? 0 : g.value + 1;
+        const newValue = isPrism ? 0 : g.value + (hasPlus2 ? 2 : 1);
         const newTile = this.createTile(
           newValue,
           g.anchor.row,
@@ -623,12 +659,16 @@
         if (newValue > 0) {
           forgedValueCounts[newValue] = (forgedValueCounts[newValue] || 0) + 1;
           upgradeBonus += newValue * 25;
+          if (isPrimeBonusValue(newValue)) {
+            primeForged.push(newValue);
+          }
         } else {
           upgradeBonus += 100;
         }
       }
 
       let baseSum = 0;
+      let mul2Triggered = 0;
       const clearedPositions = [];
       const finalClearedKeys = new Set();
 
@@ -637,6 +677,9 @@
         const t = board[pos.row][pos.col];
         if (t) {
           baseSum += t.value > 0 ? t.value : 5;
+          if (t.op === OPERATOR.MUL2) {
+            mul2Triggered += 1;
+          }
         }
         // Anchor cells are replaced by upgraded tiles so they aren't left empty
         if (!anchorKeys.has(key)) {
@@ -646,11 +689,18 @@
       }
 
       const squareMatches = groups.filter((g) => g.isSquare).length;
-      const pointsEarned =
+      let pointsEarned =
         baseSum * 10 * comboStep +
         upgradeBonus +
         expanded.specialActivations * 50 +
         squareMatches * SQUARE_BONUS;
+
+      if (primeForged.length > 0) {
+        pointsEarned += Math.round(pointsEarned * 0.35);
+      }
+      if (mul2Triggered > 0) {
+        pointsEarned *= 2;
+      }
 
       return {
         clearedPositions,
@@ -664,6 +714,9 @@
         prismOrigin: null,
         mergeTargets,
         squareMatches,
+        mul2Triggered,
+        plus2Triggered,
+        primeForged,
       };
     }
 
@@ -783,7 +836,7 @@
           const spawnCount = writeRow - top + 1;
           while (writeRow >= top) {
             const val = this._randomSpawnValue(maxSpawnValue);
-            const spawned = this.createTile(val, writeRow, c, SPECIAL.NONE);
+            const spawned = this.createTile(val, writeRow, c, SPECIAL.NONE, this._rollOperator());
             next[writeRow][c] = spawned;
             spawnedIds.add(spawned.id);
             dropDistances.set(spawned.id, spawnCount);
@@ -978,6 +1031,8 @@
     COLS,
     SQUARE_BONUS,
     SPECIAL,
+    OPERATOR,
+    isPrimeBonusValue,
     MatchEngine,
     posKey,
   };

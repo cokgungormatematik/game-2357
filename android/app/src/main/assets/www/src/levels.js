@@ -1471,6 +1471,54 @@
     return total;
   }
 
+  function getLevelEquation(level) {
+    if (!level || level.id === 0) return null;
+    const v1 = level.targetTileValue || 4;
+    const v2 = level.targetTile2Value || Math.max(4, v1 - 1);
+    const pattern = (level.id - 1) % 5;
+    const rewardScore = 400 + (level.worldId || 1) * 100;
+    const rewardMoves = 1;
+
+    if (pattern === 0) {
+      return {
+        parts: [{ slot: 0 }, ' + ', { slot: 1 }, ` = ${v1 + v2}`],
+        needs: [v1, v2],
+        rewardScore,
+        rewardMoves,
+      };
+    }
+    if (pattern === 1) {
+      return {
+        parts: ['2 × ', { slot: 0 }, ` = ${2 * v1}`],
+        needs: [v1],
+        rewardScore,
+        rewardMoves,
+      };
+    }
+    if (pattern === 2) {
+      return {
+        parts: [{ slot: 0 }, ' + ', { slot: 1 }, ` + 2 = ${v1 + v2 + 2}`],
+        needs: [v1, v2],
+        rewardScore,
+        rewardMoves,
+      };
+    }
+    if (pattern === 3) {
+      return {
+        parts: ['3 × ', { slot: 0 }, ` − 2 = ${3 * v1 - 2}`],
+        needs: [v1],
+        rewardScore,
+        rewardMoves,
+      };
+    }
+    return {
+      parts: [{ slot: 0 }, ' × ', { slot: 1 }, ` = ${v1 * v2}`],
+      needs: [v1, v2],
+      rewardScore,
+      rewardMoves,
+    };
+  }
+
   return {
     SHAPES,
     WORLDS,
@@ -1478,5 +1526,6 @@
     ENDLESS_LEVEL,
     getLevelById,
     countLevelIce,
+    getLevelEquation,
   };
 });

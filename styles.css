@@ -851,6 +851,85 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.equation-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1.5px solid rgba(79, 110, 247, 0.24);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.equation-bar--solved {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.equation-bar__tag {
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  background: rgba(79, 110, 247, 0.12);
+  padding: 3px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.equation-bar--solved .equation-bar__tag {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.equation-bar__expr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-weight: 850;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.equation-slot {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1.5px dashed var(--accent);
+  background: var(--surface-muted);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.equation-slot--filled {
+  border-style: solid;
+  border-color: transparent;
+  color: #FFFFFF;
+  transform: scale(1.06);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.equation-bar__reward {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.equation-bar--solved .equation-bar__reward {
+  color: #10B981;
+}
+
 .goal-chip--done .goal-count {
   color: var(--success);
 }
@@ -904,7 +983,7 @@ button:focus-visible {
 
 .board-frame {
   position: relative;
-  width: min(100%, 460px, calc(100dvh - 285px));
+  width: min(100%, 450px, calc(100dvh - 320px));
   aspect-ratio: 1;
   padding: 5px;
   border-radius: 20px;
@@ -1174,6 +1253,31 @@ html[data-theme="dark"] .board-cell-bg--pillar {
   z-index: 3;
   letter-spacing: -0.025em;
   text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.22);
+}
+
+.tile__op {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 4;
+  padding: 1.5px 4px;
+  border-radius: 6px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #FFFFFF;
+  box-shadow: 0 1.5px 4px rgba(15, 23, 42, 0.35);
+  pointer-events: none;
+}
+
+.tile__op--mul2 {
+  background: #1E293B;
+  border: 1px solid #818CF8;
+}
+
+.tile__op--plus2 {
+  background: #065F46;
+  border: 1px solid #6EE7B7;
 }
 
 .tile--light-ink .tile__num {

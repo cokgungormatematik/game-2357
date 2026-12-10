@@ -386,3 +386,46 @@ test('smashSingleTile and upgradeSingleTile booster helpers operate accurately',
   assert.equal(up.upgradedTile.special, SPECIAL.ROW);
   assert.equal(up.board[2][2].value, 5);
 });
+
+test('math operator tiles (x2, +2), Prime bonus, and level equations work accurately', () => {
+  const { OPERATOR } = require('../src/engine.js');
+  const { CAMPAIGN_LEVELS, getLevelEquation } = require('../src/levels.js');
+
+  const engine = new MatchEngine({ rng: makeSeededRng(99) });
+  // Base 3-in-a-row of 4s -> forges prime 5 (triggers Prime bonus!)
+  const gridBase = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      gridBase[r][c] = ((r * 2 + c) % 3) + 1;
+    }
+  }
+  gridBase[3][1] = 4;
+  gridBase[3][2] = 4;
+  gridBase[3][3] = 4;
+  const boardPrime = buildBoardFromGrid(engine, gridBase);
+  const groupsPrime = engine.findMatches(boardPrime);
+  const stepPrime = engine.resolveMatches(boardPrime, groupsPrime, 1);
+  assert.equal(stepPrime.spawnedUpgrades[0].value, 5);
+  assert.deepEqual(stepPrime.primeForged, [5]);
+
+  // Same match with x2 operator doubles pointsEarned
+  const boardMul = engine.cloneBoard(boardPrime);
+  boardMul[3][2].op = OPERATOR.MUL2;
+  const stepMul = engine.resolveMatches(boardMul, engine.findMatches(boardMul), 1);
+  assert.equal(stepMul.mul2Triggered, 1);
+  assert.equal(stepMul.pointsEarned, stepPrime.pointsEarned * 2);
+
+  // Match with +2 operator jumps value + 2 (4 -> 6)
+  const boardPlus2 = engine.cloneBoard(boardPrime);
+  boardPlus2[3][2].op = OPERATOR.PLUS2;
+  const stepPlus2 = engine.resolveMatches(boardPlus2, engine.findMatches(boardPlus2), 1);
+  assert.equal(stepPlus2.plus2Triggered, 1);
+  assert.equal(stepPlus2.spawnedUpgrades[0].value, 6);
+
+  // Every campaign level 1..60 has a valid solvable equation
+  for (const lvl of CAMPAIGN_LEVELS) {
+    const eq = getLevelEquation(lvl);
+    assert.ok(eq && Array.isArray(eq.needs) && eq.needs.length >= 1, `Level ${lvl.id} equation`);
+    assert.ok(eq.rewardScore > 0 && eq.rewardMoves >= 1);
+  }
+});
