@@ -47,12 +47,12 @@
       if (!ctx) return;
       this.musicPlaying = true;
 
-      // Gentle 4-chord lo-fi progression (Cmaj9 -> Am9 -> Fmaj7 -> G6) at ~78 BPM
+      // Lightweight 3-note warm pad & kalimba melody (direct bus, zero reverb CPU spike)
       const CHORDS = [
-        [261.63, 329.63, 392.0, 493.88], // Cmaj7
-        [220.0, 261.63, 329.63, 392.0],  // Am7
-        [174.61, 220.0, 261.63, 329.63], // Fmaj7
-        [196.0, 246.94, 293.66, 329.63], // G6
+        [261.63, 329.63, 392.0], // Cmaj
+        [220.0, 261.63, 329.63], // Am
+        [174.61, 220.0, 261.63], // Fmaj
+        [196.0, 246.94, 293.66], // G
       ];
       const MELODY = [
         523.25, 659.25, 783.99, 659.25,
@@ -61,6 +61,22 @@
         783.99, 659.25, 587.33, 523.25,
       ];
 
+      const playSoftTone = (freq, dur, peak, type, delaySec) => {
+        if (!this.ctx || !this.masterBus) return;
+        const now = this.ctx.currentTime + (delaySec || 0);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + Math.min(0.18, dur * 0.2));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.masterBus);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      };
+
       const playBeat = () => {
         if (!this.musicPlaying || this.muted) return;
         if (typeof document !== 'undefined' && document.hidden) return;
@@ -68,35 +84,15 @@
         const bar = Math.floor(step / 4);
         const beatInBar = step % 4;
 
-        // Warm soft Rhodes pad on beat 0 of every bar
         if (beatInBar === 0) {
           const chord = CHORDS[bar];
           chord.forEach((f, idx) => {
-            this._warmVoice({
-              freq: f,
-              duration: 2.8,
-              type: 'sine',
-              gainPeak: idx === 0 ? 0.028 : 0.017,
-              attack: 0.22,
-              delay: idx * 0.04,
-              cutoff: 1400,
-              wet: 0.45,
-            });
+            playSoftTone(f, 2.7, idx === 0 ? 0.024 : 0.015, 'sine', idx * 0.04);
           });
         }
 
-        // Delicate kalimba melody note on alternating beats
         if (beatInBar === 0 || beatInBar === 2 || (beatInBar === 3 && bar % 2 === 1)) {
-          const note = MELODY[step];
-          this._warmVoice({
-            freq: note,
-            duration: 0.65,
-            type: 'triangle',
-            gainPeak: 0.018,
-            attack: 0.012,
-            cutoff: 2200,
-            wet: 0.48,
-          });
+          playSoftTone(MELODY[step], 0.58, 0.016, 'triangle', 0);
         }
 
         this.musicStep += 1;

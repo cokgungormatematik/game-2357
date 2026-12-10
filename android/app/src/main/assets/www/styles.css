@@ -992,6 +992,7 @@ button:focus-visible {
   touch-action: none;
   user-select: none;
   overflow: hidden;
+  contain: layout style;
 }
 
 .board-frame--shake-sm {
@@ -1406,7 +1407,6 @@ html[data-theme="dark"] .board-cell-bg--pillar {
 .tile--clearing .tile__face {
   transform: scale(0.24) rotate(12deg);
   opacity: 0;
-  filter: brightness(1.55);
 }
 
 .tile--upgraded {

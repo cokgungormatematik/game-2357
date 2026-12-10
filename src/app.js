@@ -184,7 +184,7 @@
     resize() {
       if (!this.canvas) return;
       const rect = this.canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
       if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -216,27 +216,29 @@
       }
     }
 
-    burstAt(row, col, color, count = 16) {
+    burstAt(row, col, color, count = 8) {
       this.resize();
       if (!this.ctx || !this.width) return;
+      const MAX_SHARDS = 65;
+      if (this.shards.length >= MAX_SHARDS) return;
       const { x: cx, y: cy } = this._cellCenter(row, col);
       const shapes = ['square', 'diamond', 'triangle', 'dot'];
-      const actualCount = Math.max(count, 14);
+      const actualCount = Math.min(Math.max(5, count), 9, MAX_SHARDS - this.shards.length);
 
       for (let i = 0; i < actualCount; i++) {
         const angle = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.5;
-        const speed = 2.5 + Math.random() * 4.8;
+        const speed = 2.6 + Math.random() * 4.6;
         this.shards.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 1.35,
-          size: 4.2 + Math.random() * 5.2,
+          size: 4.8 + Math.random() * 5.2,
           rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.3,
+          vRot: (Math.random() - 0.5) * 0.28,
           shape: shapes[i % shapes.length],
           life: 1,
-          decay: 0.02 + Math.random() * 0.015,
+          decay: 0.025 + Math.random() * 0.016,
           color: i % 4 === 0 ? '#FFFFFF' : color,
         });
       }
@@ -295,14 +297,17 @@
       this._ensureLoop();
     }
 
-    burstConfetti(count = 46) {
+    burstConfetti(count = 36) {
       this.resize();
       if (!this.ctx || !this.width) return;
+      const MAX_CONFETTI = 48;
+      const spawn = Math.min(count, MAX_CONFETTI - this.confetti.length);
+      if (spawn <= 0) return;
       const origins = [
         { x: this.width * 0.18, y: this.height * 0.85, vxBase: 2.2 },
         { x: this.width * 0.82, y: this.height * 0.85, vxBase: -2.2 },
       ];
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < spawn; i++) {
         const o = origins[i % 2];
         this.confetti.push({
           x: o.x + (Math.random() - 0.5) * 32,
