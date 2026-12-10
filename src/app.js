@@ -565,6 +565,7 @@
         hudGoalTileBadge: document.getElementById('hud-goal-tile-badge'),
         hudGoalCount: document.getElementById('hud-goal-count'),
         hudIceGoalCard: document.getElementById('hud-ice-goal-card'),
+        hudGoalTile2Badge: document.getElementById('hud-goal-tile2-badge'),
         hudIceCount: document.getElementById('hud-ice-count'),
 
         btnBoosterHammer: document.getElementById('btn-booster-hammer'),
@@ -1052,10 +1053,9 @@
         this.el.previewTileItem.hidden = true;
       }
 
-      const iceTotal = countLevelIce(lvl);
-      if (iceTotal > 0) {
+      if (lvl.targetTile2Value && lvl.targetTile2Count > 0) {
         this.el.previewIceItem.hidden = false;
-        this.el.previewIce.textContent = `◆ ${iceTotal}`;
+        this.el.previewIce.textContent = `${lvl.targetTile2Count}× ${lvl.targetTile2Value}`;
       } else {
         this.el.previewIceItem.hidden = true;
       }
@@ -1102,9 +1102,8 @@
       if (lvl.targetTileValue && lvl.targetTileCount > 0) {
         goals.push(`${lvl.targetTileCount}× ${lvl.targetTileValue} taşı`);
       }
-      const iceTotal = countLevelIce(lvl);
-      if (iceTotal > 0) {
-        goals.push(`${iceTotal} altın mühür`);
+      if (lvl.targetTile2Value && lvl.targetTile2Count > 0) {
+        goals.push(`${lvl.targetTile2Count}× ${lvl.targetTile2Value} taşı`);
       }
       return `${lvl.movesLimit} hamlede ${goals.join(', ')} hedefini tamamla.`;
     }
@@ -1597,15 +1596,23 @@
           this.el.hudTileGoalCard.hidden = true;
         }
 
-        const totalIce = countLevelIce(lvl);
-        if (totalIce > 0) {
+        if (lvl.targetTile2Value && lvl.targetTile2Count > 0) {
           this.el.hudIceGoalCard.hidden = false;
-          this.el.hudIceCount.textContent =
-            this.state.iceRemaining <= 0 ? '✓' : String(this.state.iceRemaining);
+          const forged2 = this.state.forgedCounts[lvl.targetTile2Value] || 0;
+          const clamped2 = Math.min(forged2, lvl.targetTile2Count);
+          if (this.el.hudGoalTile2Badge) {
+            this.el.hudGoalTile2Badge.textContent = String(lvl.targetTile2Value);
+            this.el.hudGoalTile2Badge.style.background =
+              TILE_PALETTE[Math.min(12, lvl.targetTile2Value)] || '#4F6EF7';
+          }
+          this.el.hudIceCount.textContent = `${clamped2}/${lvl.targetTile2Count}`;
           this.el.hudIceCount.parentElement.classList.toggle(
             'goal-chip--done',
-            this.state.iceRemaining <= 0
+            forged2 >= lvl.targetTile2Count
           );
+          if (goalUpdated && this.state.forgedCounts[lvl.targetTile2Value] > 0) {
+            this._triggerHudPop(this.el.hudIceGoalCard);
+          }
         } else {
           this.el.hudIceGoalCard.hidden = true;
         }
@@ -2138,10 +2145,11 @@
         this.state.score += pendingStep.pointsEarned;
         let goalUpdated = false;
         const targetVal = this.state.level.targetTileValue;
+        const targetVal2 = this.state.level.targetTile2Value;
         for (const [valStr, cnt] of Object.entries(pendingStep.forgedValueCounts || {})) {
           const val = Number(valStr);
           this.state.forgedCounts[val] = (this.state.forgedCounts[val] || 0) + cnt;
-          if (val === targetVal) goalUpdated = true;
+          if (val === targetVal || val === targetVal2) goalUpdated = true;
           if (val > this.state.highestTile) {
             this.state.highestTile = val;
           }
@@ -2250,9 +2258,13 @@
         !lvl.targetTileValue ||
         !lvl.targetTileCount ||
         (this.state.forgedCounts[lvl.targetTileValue] || 0) >= lvl.targetTileCount;
+      const tileGoal2Met =
+        !lvl.targetTile2Value ||
+        !lvl.targetTile2Count ||
+        (this.state.forgedCounts[lvl.targetTile2Value] || 0) >= lvl.targetTile2Count;
       const iceGoalMet = this.state.iceRemaining <= 0;
 
-      if (scoreMet && tileGoalMet && iceGoalMet) {
+      if (scoreMet && tileGoalMet && tileGoal2Met && iceGoalMet) {
         this.state.status = 'won';
         this.state.activeBooster = null;
         this._renderBoostersUI();
@@ -2323,9 +2335,11 @@
         this.el.loseLivesLeft.textContent = `${this.progress.lives} / ${MAX_LIVES} ♥`;
         this.el.loseSubtitle.textContent = !scoreMet
           ? `Hedef ${lvl.targetScore} puandı, tekrar dene!`
-          : !iceGoalMet
-            ? `Kalan ${this.state.iceRemaining} altın mührü de kırman gerekiyordu!`
-            : `Hedef ${lvl.targetTileCount}× ${lvl.targetTileValue} üretmekti!`;
+          : !tileGoalMet
+            ? `Hedef ${lvl.targetTileCount}× ${lvl.targetTileValue} üretmekti!`
+            : !tileGoal2Met
+              ? `Hedef ${lvl.targetTile2Count}× ${lvl.targetTile2Value} üretmekti!`
+              : `Hamlen bitti, tekrar dene!`;
         this.el.btnLoseRetry.textContent =
           this.progress.lives > 0 ? 'Tekrar Dene' : 'Can Doldur';
         this._openDialog(this.el.dialogLose);
