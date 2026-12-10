@@ -1258,26 +1258,24 @@ html[data-theme="dark"] .board-cell-bg--pillar {
 .tile__op {
   position: absolute;
   top: 2px;
-  right: 2px;
+  right: 3px;
   z-index: 4;
-  padding: 1.5px 4px;
-  border-radius: 6px;
-  font-size: 0.56rem;
-  font-weight: 900;
-  line-height: 1.1;
-  color: #FFFFFF;
-  box-shadow: 0 1.5px 4px rgba(15, 23, 42, 0.35);
+  padding: 1px 3.5px;
+  border-radius: 5px;
+  font-size: 0.5rem;
+  font-weight: 850;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(15, 23, 42, 0.48);
   pointer-events: none;
 }
 
 .tile__op--mul2 {
-  background: #1E293B;
-  border: 1px solid #818CF8;
+  background: rgba(30, 41, 59, 0.56);
 }
 
 .tile__op--plus2 {
-  background: #065F46;
-  border: 1px solid #6EE7B7;
+  background: rgba(6, 95, 70, 0.58);
 }
 
 .tile--light-ink .tile__num {

@@ -27,10 +27,91 @@
       this.masterBus = null;
       this.reverbSend = null;
       this.noiseBuffer = null;
+      this.musicTimer = null;
+      this.musicStep = 0;
+      this.musicPlaying = false;
     }
 
     setMuted(muted) {
       this.muted = Boolean(muted);
+      if (this.muted) {
+        this.stopMusic();
+      } else {
+        this.startMusic();
+      }
+    }
+
+    startMusic() {
+      if (this.muted || this.musicPlaying) return;
+      const ctx = this._ensureContext();
+      if (!ctx) return;
+      this.musicPlaying = true;
+
+      // Gentle 4-chord lo-fi progression (Cmaj9 -> Am9 -> Fmaj7 -> G6) at ~78 BPM
+      const CHORDS = [
+        [261.63, 329.63, 392.0, 493.88], // Cmaj7
+        [220.0, 261.63, 329.63, 392.0],  // Am7
+        [174.61, 220.0, 261.63, 329.63], // Fmaj7
+        [196.0, 246.94, 293.66, 329.63], // G6
+      ];
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25,
+        587.33, 659.25, 880.0, 783.99,
+        659.25, 523.25, 587.33, 659.25,
+        783.99, 659.25, 587.33, 523.25,
+      ];
+
+      const playBeat = () => {
+        if (!this.musicPlaying || this.muted) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const step = this.musicStep % 16;
+        const bar = Math.floor(step / 4);
+        const beatInBar = step % 4;
+
+        // Warm soft Rhodes pad on beat 0 of every bar
+        if (beatInBar === 0) {
+          const chord = CHORDS[bar];
+          chord.forEach((f, idx) => {
+            this._warmVoice({
+              freq: f,
+              duration: 2.8,
+              type: 'sine',
+              gainPeak: idx === 0 ? 0.028 : 0.017,
+              attack: 0.22,
+              delay: idx * 0.04,
+              cutoff: 1400,
+              wet: 0.45,
+            });
+          });
+        }
+
+        // Delicate kalimba melody note on alternating beats
+        if (beatInBar === 0 || beatInBar === 2 || (beatInBar === 3 && bar % 2 === 1)) {
+          const note = MELODY[step];
+          this._warmVoice({
+            freq: note,
+            duration: 0.65,
+            type: 'triangle',
+            gainPeak: 0.018,
+            attack: 0.012,
+            cutoff: 2200,
+            wet: 0.48,
+          });
+        }
+
+        this.musicStep += 1;
+      };
+
+      playBeat();
+      this.musicTimer = setInterval(playBeat, 760);
+    }
+
+    stopMusic() {
+      this.musicPlaying = false;
+      if (this.musicTimer) {
+        clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
     }
 
     _ensureContext() {

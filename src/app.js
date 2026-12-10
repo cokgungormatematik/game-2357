@@ -18,6 +18,29 @@
     AUTO_HINT: 6000,
   };
 
+  const PRAISE_COMBO2 = [
+    'HARİKASIN!',
+    'SÜPERSİN!',
+    'MÜTHİŞ HAMLE!',
+    'ZİHİN AÇICI!',
+    'ÇOK İYİ!',
+  ];
+  const PRAISE_COMBO3 = [
+    'EFSANESİN!',
+    'DURDURULAMAZSIN!',
+    'MATEMATİK DEHASI!',
+    'OLAĞANÜSTÜ!',
+  ];
+  const PRAISE_COMBO4 = [
+    'ŞAMPİYON HAMLESİ!',
+    'AKIL ALMAZ ZİNCİR!',
+    'ZİRVEDESİN!',
+    'MUHTEŞEMSİN!',
+  ];
+  function pickPraise(list, seed) {
+    return list[Math.abs(seed) % list.length];
+  }
+
   const ICON_SUN =
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
   const ICON_MOON =
@@ -193,43 +216,44 @@
       }
     }
 
-    burstAt(row, col, color, count = 8) {
+    burstAt(row, col, color, count = 16) {
       this.resize();
       if (!this.ctx || !this.width) return;
       const { x: cx, y: cy } = this._cellCenter(row, col);
       const shapes = ['square', 'diamond', 'triangle', 'dot'];
+      const actualCount = Math.max(count, 14);
 
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = 1.8 + Math.random() * 3.1;
+      for (let i = 0; i < actualCount; i++) {
+        const angle = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.5;
+        const speed = 2.5 + Math.random() * 4.8;
         this.shards.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.85,
-          size: 3.2 + Math.random() * 3.8,
+          vy: Math.sin(angle) * speed - 1.35,
+          size: 4.2 + Math.random() * 5.2,
           rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.24,
+          vRot: (Math.random() - 0.5) * 0.3,
           shape: shapes[i % shapes.length],
           life: 1,
-          decay: 0.028 + Math.random() * 0.018,
+          decay: 0.02 + Math.random() * 0.015,
           color: i % 4 === 0 ? '#FFFFFF' : color,
         });
       }
       this._ensureLoop();
     }
 
-    burstRing(row, col, color, maxRadiusFactor = 1.25) {
+    burstRing(row, col, color, maxRadiusFactor = 1.95) {
       this.resize();
       if (!this.ctx || !this.width) return;
       const { x, y, cellSize } = this._cellCenter(row, col);
       this.rings.push({
         x,
         y,
-        radius: cellSize * 0.22,
+        radius: cellSize * 0.2,
         maxRadius: cellSize * maxRadiusFactor,
         life: 1,
-        decay: 0.026,
+        decay: 0.022,
         color,
       });
       this._ensureLoop();
@@ -246,9 +270,9 @@
         pad,
         innerW,
         innerH,
-        thickness: cellSize * 0.56,
+        thickness: cellSize * 0.74,
         life: 1,
-        decay: 0.025,
+        decay: 0.022,
         color,
       });
       this._ensureLoop();
@@ -1302,7 +1326,8 @@
       this.state.level = level;
       this.state.activeBooster = null;
       this.engine.setMask(level.shape || null);
-      this.engine.setOperatorChance(level.id === 0 ? 0.05 : level.id >= 4 ? 0.07 : 0);
+      this.engine.setOperatorChance(level.id === 0 ? 0.03 : level.id >= 4 ? 0.035 : 0);
+      this.sound.startMusic();
       this._initIceGrid(level);
       this._buildBoardBackground(level.shape || null);
       const eq = getLevelEquation ? getLevelEquation(level) : null;
@@ -2177,32 +2202,33 @@
         }
 
         if (comboStep >= 2) {
+          const seed = this.state.movesMade + comboStep;
           const text =
-            comboStep >= 5
-              ? `${comboStep}x EFSANE!`
-              : comboStep === 4
-                ? '4x MÜKEMMEL!'
-                : comboStep === 3
-                  ? '3x HARİKA!'
-                  : '2x KOMBO!';
+            comboStep >= 4
+              ? `${comboStep}x ${pickPraise(PRAISE_COMBO4, seed)}`
+              : comboStep === 3
+                ? `3x ${pickPraise(PRAISE_COMBO3, seed)}`
+                : `2x ${pickPraise(PRAISE_COMBO2, seed)}`;
           const cls =
             comboStep >= 4
               ? 'floating-banner--combo4'
               : comboStep === 3
                 ? 'floating-banner--combo3'
                 : 'floating-banner--combo2';
-          this._showBanner(text, 1150, cls);
-          if (comboStep >= 4) {
-            this.fx.burstConfetti(28);
+          this._showBanner(text, 1250, cls);
+          if (comboStep >= 3) {
+            this.fx.burstConfetti(comboStep >= 4 ? 54 : 32);
           }
         } else if (pendingStep.mul2Triggered > 0) {
-          this._showBanner('×2 ÇARPAN BONUSU!', 1100, 'floating-banner--combo3');
+          this._showBanner('HARİKASIN! ×2 ÇARPAN!', 1200, 'floating-banner--combo3');
+          this.fx.burstConfetti(26);
         } else if (pendingStep.plus2Triggered > 0) {
-          this._showBanner('+2 SIÇRAMA!', 1100, 'floating-banner--combo3');
+          this._showBanner('SÜPER HAMLE! +2 SIÇRAMA!', 1200, 'floating-banner--combo3');
+          this.fx.burstConfetti(26);
         } else if (pendingStep.primeForged && pendingStep.primeForged.length > 0) {
-          this._showBanner(`ASAL BONUS ${pendingStep.primeForged[0]}!`, 1050, 'floating-banner--combo2');
+          this._showBanner(`MATEMATİK DEHASI! ASAL ${pendingStep.primeForged[0]}!`, 1150, 'floating-banner--combo2');
         } else if (pendingStep.squareMatches > 0 && pendingStep.specialActivations === 0) {
-          this._showBanner('2×2 KARE! (+80)', 1000, 'floating-banner--combo2');
+          this._showBanner('MÜTHİŞ! 2×2 KARE (+80)', 1100, 'floating-banner--combo2');
         }
 
         this._emitStepVfx(pendingStep, focusPos);
@@ -2218,13 +2244,14 @@
         if (forgedSpecial && comboStep < 2) {
           const spLabel =
             forgedSpecial.special === SPECIAL.PRISM
-              ? '5\'Lİ! ∞ SONSUZLUK PRİZMASI!'
+              ? 'DEHA! ∞ SONSUZLUK PRİZMASI!'
               : forgedSpecial.special === SPECIAL.BLAST
-                ? 'L/T! 3×3 MATRİS PATLAMASI!'
+                ? 'ŞAHANE! 3×3 MATRİS PATLAMASI!'
                 : forgedSpecial.special === SPECIAL.ROW
-                  ? '4\'LÜ! ×7 SATIR HATTI!'
-                  : '4\'LÜ! ×7 SÜTUN HATTI!';
-          this._showBanner(spLabel, 1450, 'floating-banner--combo4');
+                  ? 'MUHTEŞEM! ×7 SATIR HATTI!'
+                  : 'MUHTEŞEM! ×7 SÜTUN HATTI!';
+          this._showBanner(spLabel, 1500, 'floating-banner--combo4');
+          this.fx.burstConfetti(42);
         }
 
         await sleep(hasSpecialAction ? TIMING.SPECIAL_CLEAR : TIMING.CLEAR);
@@ -2267,11 +2294,11 @@
           this._renderEquationBar();
         }
         if (eqJustSolved) {
-          this.fx.burstConfetti(32);
+          this.fx.burstConfetti(56);
           this.sound.playBonusTick(2);
           this._showBanner(
-            `DENKLEM ÇÖZÜLDÜ! +${eq.rewardScore} · +${eq.rewardMoves} HAMLE`,
-            1450,
+            `ZEKANA HAYRANIM! +${eq.rewardScore} · +${eq.rewardMoves} HAMLE`,
+            1550,
             'floating-banner--combo4'
           );
         }
