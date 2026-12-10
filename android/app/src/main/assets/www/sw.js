@@ -1,15 +1,15 @@
 /* 2357 — Offline-first Service Worker for PWA & Google Play TWA */
-const CACHE_NAME = '2357-v21';
+const CACHE_NAME = '2357-v22';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=21',
+  './styles.css?v=22',
   './manifest.json',
-  './src/levels.js?v=21',
-  './src/engine.js?v=21',
-  './src/storage.js?v=21',
-  './src/audio.js?v=21',
-  './src/app.js?v=21',
+  './src/levels.js?v=22',
+  './src/engine.js?v=22',
+  './src/storage.js?v=22',
+  './src/audio.js?v=22',
+  './src/app.js?v=22',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',

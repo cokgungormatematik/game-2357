@@ -11,9 +11,10 @@
   const TIMING = {
     SWAP: 175,
     INVALID_BACK: 220,
-    CLEAR: 205,
-    DROP: 265,
-    LAND: 190,
+    CLEAR: 220,
+    SPECIAL_CLEAR: 440,
+    DROP: 280,
+    LAND: 205,
     AUTO_HINT: 6000,
   };
 
@@ -103,25 +104,28 @@
   function buildSpecialOverlaySvg(special) {
     if (special === SPECIAL.ROW) {
       return `<svg class="tile__special-overlay" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M5 9.5h30M5 30.5h30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
-        <path d="M8.5 6.5 4.5 9.5l4 3M31.5 6.5l4 3-4 3M8.5 27.5l-4 3 4 3M31.5 27.5l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <path d="M4.5 9h31M4.5 31h31" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+        <path d="M8.5 6 4.5 9l4 3M31.5 6l4 3-4 3M8.5 28l-4 3 4 3M31.5 28l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+        <text x="20" y="9.8" text-anchor="middle" font-size="6.4" font-weight="900" font-family="system-ui,sans-serif" fill="currentColor" opacity="0.95">×7</text>
       </svg>`;
     }
     if (special === SPECIAL.COLUMN) {
       return `<svg class="tile__special-overlay" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M9.5 5v30M30.5 5v30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
-        <path d="M6.5 8.5l3-4 3 4M6.5 31.5l3 4 3-4M27.5 8.5l3-4 3 4M27.5 31.5l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <path d="M9 4.5v31M31 4.5v31" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+        <path d="M6 8.5l3-4 3 4M6 31.5l3 4 3-4M28 8.5l3-4 3 4M28 31.5l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+        <text x="31" y="21.5" text-anchor="middle" font-size="6.2" font-weight="900" font-family="system-ui,sans-serif" fill="currentColor" opacity="0.95">7</text>
       </svg>`;
     }
     if (special === SPECIAL.BLAST) {
       return `<svg class="tile__special-overlay" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M6.5 13V6.5H13M27 6.5h6.5V13M33.5 27v6.5H27M13 33.5H6.5V27" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-        <circle cx="20" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.6"/>
+        <path d="M11 6.5H6.5v27H11M29 6.5h4.5v27H29" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/>
+        <text x="20" y="10.2" text-anchor="middle" font-size="6.5" font-weight="900" font-family="system-ui,sans-serif" fill="currentColor" opacity="0.95">3×3</text>
       </svg>`;
     }
     if (special === SPECIAL.PRISM) {
       return `<svg class="tile__special-overlay" viewBox="0 0 40 40" aria-hidden="true">
-        <polygon points="20,6.5 23.8,16.2 33.5,20 23.8,23.8 20,33.5 16.2,23.8 6.5,20 16.2,16.2" fill="currentColor" opacity="0.95"/>
+        <circle cx="20" cy="20" r="14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72"/>
+        <text x="20" y="10.2" text-anchor="middle" font-size="5.8" font-weight="900" font-family="system-ui,sans-serif" fill="currentColor" opacity="0.92">2357</text>
       </svg>`;
     }
     return '';
@@ -225,7 +229,7 @@
         radius: cellSize * 0.22,
         maxRadius: cellSize * maxRadiusFactor,
         life: 1,
-        decay: 0.055,
+        decay: 0.026,
         color,
       });
       this._ensureLoop();
@@ -242,9 +246,9 @@
         pad,
         innerW,
         innerH,
-        thickness: cellSize * 0.52,
+        thickness: cellSize * 0.56,
         life: 1,
-        decay: 0.055,
+        decay: 0.025,
         color,
       });
       this._ensureLoop();
@@ -261,7 +265,7 @@
         x2: to.x,
         y2: to.y,
         life: 1,
-        decay: 0.052,
+        decay: 0.024,
         color,
       });
       this._ensureLoop();
@@ -1811,7 +1815,7 @@
         buildGlyphSvg(tile.value, tile.special) +
         sweepHtml +
         buildTierAccentsHtml(tile.value, tile.special) +
-        `<span class="tile__num">${isPrism ? '✦' : tile.value}</span>` +
+        `<span class="tile__num">${isPrism ? '∞' : tile.value}</span>` +
         opHtml +
         buildSpecialOverlaySvg(tile.special);
 
@@ -2204,7 +2208,26 @@
         this._emitStepVfx(pendingStep, focusPos);
         this._shatterIceForStep(pendingStep);
 
-        await sleep(TIMING.CLEAR);
+        const forgedSpecial = (pendingStep.spawnedUpgrades || []).find(
+          (u) => u.special && u.special !== SPECIAL.NONE
+        );
+        const hasSpecialAction =
+          pendingStep.specialActivations > 0 ||
+          Boolean(pendingStep.prismOrigin) ||
+          Boolean(forgedSpecial);
+        if (forgedSpecial && comboStep < 2) {
+          const spLabel =
+            forgedSpecial.special === SPECIAL.PRISM
+              ? '5\'Lİ! ∞ SONSUZLUK PRİZMASI!'
+              : forgedSpecial.special === SPECIAL.BLAST
+                ? 'L/T! 3×3 MATRİS PATLAMASI!'
+                : forgedSpecial.special === SPECIAL.ROW
+                  ? '4\'LÜ! ×7 SATIR HATTI!'
+                  : '4\'LÜ! ×7 SÜTUN HATTI!';
+          this._showBanner(spLabel, 1450, 'floating-banner--combo4');
+        }
+
+        await sleep(hasSpecialAction ? TIMING.SPECIAL_CLEAR : TIMING.CLEAR);
         if (token !== this.sessionToken) return;
 
         this.state.score += pendingStep.pointsEarned;
