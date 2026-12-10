@@ -1372,7 +1372,7 @@
             const chip = document.createElement('span');
             chip.className = `equation-slot${isFilled ? ' equation-slot--filled' : ''}`;
             chip.textContent = isFilled ? String(val) : '?';
-            chip.title = `Hedef sayı: ${val}`;
+            chip.removeAttribute('title');
             if (isFilled) {
               chip.style.background = TILE_PALETTE[Math.min(12, val)] || '#4F6EF7';
               if (val === 3 || val === 6) {

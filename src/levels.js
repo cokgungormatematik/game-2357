@@ -1471,51 +1471,79 @@
     return total;
   }
 
+  // Curated real-math equations grouped by world difficulty tier
+  const EQUATION_TIERS = {
+    // Tier 1 (Worlds 1-2, reachable needs: 4..6)
+    1: [
+      { parts: ['2·', { slot: 0 }, ' + 3 = 11'], needs: [4] },
+      { parts: [{ slot: 0 }, '² − 4 = 21'], needs: [5] },
+      { parts: ['3·', { slot: 0 }, ' − 5 = 13'], needs: [6] },
+      { parts: ['(', { slot: 0 }, ' + 2) × 3 = 21'], needs: [5] },
+      { parts: ['3² + 4² = ', { slot: 0 }, '²'], needs: [5] },
+      { parts: ['2^', { slot: 0 }, ' = 32'], needs: [5] },
+      { parts: [{ slot: 0 }, '² − ', { slot: 1 }, ' = 16'], needs: [5, 9] }, // overridden below
+      { parts: ['4! ÷ ', { slot: 0 }, ' = 4'], needs: [6] },
+      { parts: ['√16 + ', { slot: 0 }, ' = 10'], needs: [6] },
+      { parts: ['(', { slot: 0 }, ' − 1)² = 25'], needs: [6] },
+    ],
+    // Tier 2 (Worlds 3-5, reachable needs: 5..7)
+    2: [
+      { parts: ['2^', { slot: 0 }, ' = 64'], needs: [6] },
+      { parts: ['3! + ', { slot: 0 }, ' = 13'], needs: [7] },
+      { parts: [{ slot: 0 }, '² + ', { slot: 1 }, ' = 42'], needs: [6, 6] },
+      { parts: ['4·', { slot: 0 }, ' − 7 = 21'], needs: [7] },
+      { parts: ['log₂(32) + ', { slot: 0 }, ' = 12'], needs: [7] },
+      { parts: ['√36 + ', { slot: 0 }, ' = 13'], needs: [7] },
+      { parts: ['(', { slot: 0 }, ' − 2)² = 25'], needs: [7] },
+      { parts: ['5·', { slot: 0 }, ' − 11 = 19'], needs: [6] },
+      { parts: ['2·', { slot: 0 }, ' + 3·', { slot: 1 }, ' = 31'], needs: [5, 7] },
+      { parts: [{ slot: 0 }, '² − 2·', { slot: 1 }, ' = 24'], needs: [6, 6] },
+    ],
+    // Tier 3 (Worlds 6-9, reachable needs: 6..8)
+    3: [
+      { parts: ['2^', { slot: 0 }, ' = 128'], needs: [7] },
+      { parts: ['√49 + ', { slot: 0 }, ' = 15'], needs: [8] },
+      { parts: ['4! ÷ ', { slot: 0 }, ' + 5 = 9'], needs: [6] },
+      { parts: ['log₂(64) + ', { slot: 0 }, ' = 14'], needs: [8] },
+      { parts: [{ slot: 0 }, '² + 1 = 50'], needs: [7] },
+      { parts: ['(', { slot: 0 }, ' − 1)² = 49'], needs: [8] },
+      { parts: ['3! × ', { slot: 0 }, ' = 42'], needs: [7] },
+      { parts: ['3·', { slot: 0 }, ' + 2·', { slot: 1 }, ' = 34'], needs: [6, 8] },
+      { parts: [{ slot: 0 }, '² − 9 = 55'], needs: [8] },
+      { parts: ['2^', { slot: 0 }, ' − ', { slot: 1 }, ' = 57'], needs: [6, 7] },
+    ],
+    // Tier 4 (Worlds 10-12, reachable needs: 7..9)
+    4: [
+      { parts: ['2^', { slot: 0 }, ' = 256'], needs: [8] },
+      { parts: ['√64 + ', { slot: 0 }, ' = 17'], needs: [9] },
+      { parts: ['log₂(128) + ', { slot: 0 }, ' = 16'], needs: [9] },
+      { parts: [{ slot: 0 }, '² − 15 = 49'], needs: [8] },
+      { parts: ['(', { slot: 0 }, ' − 2)² = 49'], needs: [9] },
+      { parts: ['3! + ', { slot: 0 }, '² = 70'], needs: [8] },
+      { parts: ['4·', { slot: 0 }, ' − 9 = 27'], needs: [9] },
+      { parts: ['2·', { slot: 0 }, ' + 3·', { slot: 1 }, ' = 41'], needs: [7, 9] },
+      { parts: [{ slot: 0 }, '² + ', { slot: 1 }, ' = 73'], needs: [8, 9] },
+      { parts: ['5! ÷ 15 + ', { slot: 0 }, ' = 17'], needs: [9] },
+    ],
+  };
+
+  // Fix Tier 1 entry 6 so needs stay cleanly in 4..6: 2·5 + 6 = 16
+  EQUATION_TIERS[1][6] = {
+    parts: ['2·', { slot: 0 }, ' + ', { slot: 1 }, ' = 16'],
+    needs: [5, 6],
+  };
+
   function getLevelEquation(level) {
     if (!level || level.id === 0) return null;
-    const v1 = level.targetTileValue || 4;
-    const v2 = level.targetTile2Value || Math.max(4, v1 - 1);
-    const pattern = (level.id - 1) % 5;
-    const rewardScore = 400 + (level.worldId || 1) * 100;
-    const rewardMoves = 1;
-
-    if (pattern === 0) {
-      return {
-        parts: [{ slot: 0 }, ' + ', { slot: 1 }, ` = ${v1 + v2}`],
-        needs: [v1, v2],
-        rewardScore,
-        rewardMoves,
-      };
-    }
-    if (pattern === 1) {
-      return {
-        parts: ['2 × ', { slot: 0 }, ` = ${2 * v1}`],
-        needs: [v1],
-        rewardScore,
-        rewardMoves,
-      };
-    }
-    if (pattern === 2) {
-      return {
-        parts: [{ slot: 0 }, ' + ', { slot: 1 }, ` + 2 = ${v1 + v2 + 2}`],
-        needs: [v1, v2],
-        rewardScore,
-        rewardMoves,
-      };
-    }
-    if (pattern === 3) {
-      return {
-        parts: ['3 × ', { slot: 0 }, ` − 2 = ${3 * v1 - 2}`],
-        needs: [v1],
-        rewardScore,
-        rewardMoves,
-      };
-    }
+    const tier =
+      level.worldId <= 2 ? 1 : level.worldId <= 5 ? 2 : level.worldId <= 9 ? 3 : 4;
+    const bank = EQUATION_TIERS[tier];
+    const picked = bank[(level.id - 1) % bank.length];
     return {
-      parts: [{ slot: 0 }, ' × ', { slot: 1 }, ` = ${v1 * v2}`],
-      needs: [v1, v2],
-      rewardScore,
-      rewardMoves,
+      parts: picked.parts,
+      needs: picked.needs.slice(),
+      rewardScore: 500 + (level.worldId || 1) * 150,
+      rewardMoves: 1,
     };
   }
 
