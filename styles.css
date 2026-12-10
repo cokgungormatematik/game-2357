@@ -983,7 +983,7 @@ button:focus-visible {
 
 .board-frame {
   position: relative;
-  width: min(100%, 450px, calc(100dvh - 320px));
+  width: min(100%, 480px, calc(100dvh - 255px));
   aspect-ratio: 1;
   padding: 5px;
   border-radius: 20px;
@@ -1541,7 +1541,7 @@ html[data-theme="dark"] .board-cell-bg--pillar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 6px 4px 2px;
+  padding: 4px 2px 0;
   width: 100%;
   max-width: 100%;
 }
@@ -1549,16 +1549,17 @@ html[data-theme="dark"] .board-cell-bg--pillar {
 .booster-btn {
   position: relative;
   min-width: 0;
-  padding: 9px 6px 8px;
-  border-radius: 15px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1.5px solid var(--border);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 5px;
   overflow: visible;
   transition: transform 110ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
@@ -1598,11 +1599,17 @@ html[data-theme="dark"] .booster-btn {
 }
 
 .booster-btn__icon {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   line-height: 1;
+  flex-shrink: 0;
+}
+
+.booster-btn__icon svg {
+  width: 19px;
+  height: 19px;
 }
 
 .booster-btn__icon--hammer {
@@ -1643,20 +1650,20 @@ html[data-theme="dark"] .booster-btn__icon--shuffle {
 .booster-btn__count {
   position: absolute;
   top: -6px;
-  right: 4px;
-  min-width: 21px;
-  height: 21px;
-  padding: 0 5px;
+  right: 2px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
   border-radius: 999px;
   background: #4F6EF7;
   color: #FFFFFF;
   border: 2px solid var(--bg);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 850;
   display: grid;
   place-items: center;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
 }
 
 #btn-booster-plus .booster-btn__count {
