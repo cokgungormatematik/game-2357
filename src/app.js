@@ -577,6 +577,7 @@
         floatingBanner: document.getElementById('floating-banner'),
         boardFrame: document.getElementById('board-frame'),
         boardGridBg: document.getElementById('board-grid-bg'),
+        boardIceOverlay: document.getElementById('board-ice-overlay'),
         boardTiles: document.getElementById('board-tiles'),
         fxCanvas: document.getElementById('fx-canvas'),
         floatingScores: document.getElementById('floating-scores'),
@@ -668,11 +669,17 @@
     _buildBoardBackground(shape = null) {
       this.el.boardGridBg.innerHTML = '';
       this.bgCells = [];
+      if (this.el.boardIceOverlay) {
+        this.el.boardIceOverlay.innerHTML = '';
+      }
+      this.iceCells = [];
       const outerHoles = this._computeOuterHoles(shape);
       const frag = document.createDocumentFragment();
+      const iceFrag = document.createDocumentFragment();
       for (let r = 0; r < ROWS; r++) {
         const rowStr = shape ? shape[r] || '' : '';
         const rowEls = [];
+        const iceRowEls = [];
         for (let c = 0; c < COLS; c++) {
           const isHole = shape && rowStr[c] === '.';
           const cell = document.createElement('div');
@@ -686,10 +693,19 @@
           }
           rowEls.push(cell);
           frag.appendChild(cell);
+
+          const iceCell = document.createElement('div');
+          iceCell.className = 'board-ice-cell';
+          iceRowEls.push(iceCell);
+          iceFrag.appendChild(iceCell);
         }
         this.bgCells.push(rowEls);
+        this.iceCells.push(iceRowEls);
       }
       this.el.boardGridBg.appendChild(frag);
+      if (this.el.boardIceOverlay) {
+        this.el.boardIceOverlay.appendChild(iceFrag);
+      }
       this._syncBoardCellClasses();
     }
 
@@ -726,6 +742,14 @@
           const layers = this.state.iceGrid[r][c] || 0;
           cell.classList.toggle('board-cell-bg--ice1', layers === 1);
           cell.classList.toggle('board-cell-bg--ice2', layers >= 2);
+          const iceCell =
+            this.iceCells && this.iceCells[r] ? this.iceCells[r][c] : null;
+          if (iceCell) {
+            iceCell.classList.toggle('board-ice-cell--l1', layers === 1);
+            iceCell.classList.toggle('board-ice-cell--l2', layers >= 2);
+            iceCell.textContent =
+              layers >= 2 ? '❄2' : layers === 1 ? '❄' : '';
+          }
         }
       }
     }

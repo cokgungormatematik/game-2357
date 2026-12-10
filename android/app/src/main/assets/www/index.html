@@ -16,12 +16,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=11" />
-  <script defer src="src/levels.js?v=11"></script>
-  <script defer src="src/engine.js?v=11"></script>
-  <script defer src="src/storage.js?v=11"></script>
-  <script defer src="src/audio.js?v=11"></script>
-  <script defer src="src/app.js?v=11"></script>
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <script defer src="src/levels.js?v=12"></script>
+  <script defer src="src/engine.js?v=12"></script>
+  <script defer src="src/storage.js?v=12"></script>
+  <script defer src="src/audio.js?v=12"></script>
+  <script defer src="src/app.js?v=12"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -197,6 +197,7 @@
         <div id="board-frame" class="board-frame">
           <div id="board-grid-bg" class="board-grid-bg" aria-hidden="true"></div>
           <div id="board-tiles" class="board-tiles" role="grid" aria-label="7×7 Sayı Tahtası"></div>
+          <div id="board-ice-overlay" class="board-ice-overlay" aria-hidden="true"></div>
           <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
           <div id="floating-scores" class="floating-scores" aria-hidden="true"></div>
         </div>

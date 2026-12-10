@@ -794,6 +794,32 @@
         }
       }
 
+      // Prevent jarring mid-game deadlocks by nudging 1 newly-spawned tile
+      // if the refilled board has no instant match and no valid swap move.
+      if (
+        spawnedIds.size > 0 &&
+        this.findMatches(next).length === 0 &&
+        !this.findHintMove(next)
+      ) {
+        let fixed = false;
+        for (let r = 0; r < ROWS && !fixed; r++) {
+          for (let c = 0; c < COLS && !fixed; c++) {
+            const tile = next[r][c];
+            if (!tile || !spawnedIds.has(tile.id)) continue;
+            const origVal = tile.value;
+            for (let v = 1; v <= maxSpawnValue; v++) {
+              if (v === origVal) continue;
+              tile.value = v;
+              if (this.findHintMove(next)) {
+                fixed = true;
+                break;
+              }
+            }
+            if (!fixed) tile.value = origVal;
+          }
+        }
+      }
+
       return { board: next, spawnedIds, dropDistances };
     }
 
