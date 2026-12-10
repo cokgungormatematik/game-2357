@@ -19,7 +19,7 @@
     {
       id: 2,
       name: 'Geometri Lagünü',
-      subtitle: 'Şekiller, açılar ve kristal buzlar',
+      subtitle: 'Şekiller, açılar ve altın mühürler',
       icon: '△',
       accent: '#0EA5E9',
       accentEnd: '#14B8A6',

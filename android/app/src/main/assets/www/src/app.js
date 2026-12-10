@@ -689,7 +689,7 @@
             cell.className = 'board-cell-bg board-cell-bg--hole';
           } else {
             cell.className = 'board-cell-bg board-cell-bg--pillar';
-            cell.textContent = '◆';
+            cell.textContent = '▪';
           }
           rowEls.push(cell);
           frag.appendChild(cell);
@@ -748,7 +748,7 @@
             iceCell.classList.toggle('board-ice-cell--l1', layers === 1);
             iceCell.classList.toggle('board-ice-cell--l2', layers >= 2);
             iceCell.textContent =
-              layers >= 2 ? '❄2' : layers === 1 ? '❄' : '';
+              layers >= 2 ? '◆2' : layers === 1 ? '◆' : '';
           }
         }
       }
@@ -1055,7 +1055,7 @@
       const iceTotal = countLevelIce(lvl);
       if (iceTotal > 0) {
         this.el.previewIceItem.hidden = false;
-        this.el.previewIce.textContent = `❄ ${iceTotal}`;
+        this.el.previewIce.textContent = `◆ ${iceTotal}`;
       } else {
         this.el.previewIceItem.hidden = true;
       }
@@ -1104,7 +1104,7 @@
       }
       const iceTotal = countLevelIce(lvl);
       if (iceTotal > 0) {
-        goals.push(`${iceTotal} kristal buz`);
+        goals.push(`${iceTotal} altın mühür`);
       }
       return `${lvl.movesLimit} hamlede ${goals.join(', ')} hedefini tamamla.`;
     }
@@ -2324,7 +2324,7 @@
         this.el.loseSubtitle.textContent = !scoreMet
           ? `Hedef ${lvl.targetScore} puandı, tekrar dene!`
           : !iceGoalMet
-            ? `Kalan ${this.state.iceRemaining} kristali de kırman gerekiyordu!`
+            ? `Kalan ${this.state.iceRemaining} altın mührü de kırman gerekiyordu!`
             : `Hedef ${lvl.targetTileCount}× ${lvl.targetTileValue} üretmekti!`;
         this.el.btnLoseRetry.textContent =
           this.progress.lives > 0 ? 'Tekrar Dene' : 'Can Doldur';
