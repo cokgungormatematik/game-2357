@@ -599,9 +599,10 @@
 
         hudMoves: document.getElementById('hud-moves'),
         hudScore: document.getElementById('hud-score'),
-        btnScoreInfo: document.getElementById('btn-score-info'),
         hudTargetScore: document.getElementById('hud-target-score'),
         hudScoreBar: document.getElementById('hud-score-bar'),
+        hudGoalsCard: document.getElementById('hud-goals-card'),
+        hudGoalsLabel: document.getElementById('hud-goals-label'),
         hudTileGoalCard: document.getElementById('hud-tile-goal-card'),
         hudGoalTileBadge: document.getElementById('hud-goal-tile-badge'),
         hudGoalCount: document.getElementById('hud-goal-count'),
@@ -844,9 +845,11 @@
         this._openDialog(this.el.dialogHowTo);
       });
 
-      this.el.btnScoreInfo.addEventListener('click', () => {
-        this._openDialog(this.el.dialogHowTo);
-      });
+      if (this.el.btnScoreInfo) {
+        this.el.btnScoreInfo.addEventListener('click', () => {
+          this._openDialog(this.el.dialogHowTo);
+        });
+      }
 
       this.el.btnClaimChest.addEventListener('click', () => {
         if (!this.nextChestMilestone) return;
@@ -1354,10 +1357,7 @@
       this.sound.startMusic(level.id);
       this._initIceGrid(level);
       this._buildBoardBackground(level.shape || null);
-      const eq = getLevelEquation ? getLevelEquation(level) : null;
-      this.state.equation = eq
-        ? { ...eq, filled: eq.needs.map(() => false), solved: false }
-        : null;
+      this.state.equation = null;
       this.state.board = this.engine.createInitialBoard(level.maxSpawnValue);
       this.state.score = 0;
       this.state.displayedScore = 0;
@@ -1672,31 +1672,40 @@
 
       if (lvl.id === 0) {
         const best = Math.max(this.progress.endlessHighScore, this.state.score);
-        this.el.hudTargetScore.textContent = `En Yüksek: ${best}`;
+        this.el.hudTargetScore.textContent = `Rekor ${best}`;
         this.el.hudScoreBar.style.width = `${Math.min(100, (this.state.highestTile / 9) * 100)}%`;
+        if (this.el.hudGoalsCard) this.el.hudGoalsCard.hidden = false;
+        if (this.el.hudGoalsLabel) this.el.hudGoalsLabel.textContent = 'En Büyük';
         this.el.hudTileGoalCard.hidden = false;
-        this.el.hudTileGoalCard.querySelector('.hud-card__label').textContent = 'En Büyük';
         this.el.hudGoalTileBadge.textContent = String(this.state.highestTile);
         this.el.hudGoalTileBadge.style.background =
           TILE_PALETTE[Math.min(12, this.state.highestTile)] || '#10B981';
-        this.el.hudGoalCount.textContent = 'Taş';
-        this.el.hudGoalCount.parentElement.classList.remove('goal-chip--done');
+        this.el.hudGoalCount.textContent = '';
+        this.el.hudTileGoalCard.classList.remove('goal-chip--done');
         this.el.hudIceGoalCard.hidden = true;
       } else {
-        this.el.hudTargetScore.textContent = `Hedef: ${lvl.targetScore}`;
+        this.el.hudTargetScore.textContent = `/ ${lvl.targetScore}`;
         const pct = Math.min(100, Math.round((this.state.score / lvl.targetScore) * 100));
         this.el.hudScoreBar.style.width = `${pct}%`;
 
-        if (lvl.targetTileValue && lvl.targetTileCount > 0) {
+        const hasGoal1 = Boolean(lvl.targetTileValue && lvl.targetTileCount > 0);
+        const hasGoal2 = Boolean(lvl.targetTile2Value && lvl.targetTile2Count > 0);
+        if (this.el.hudGoalsCard) {
+          this.el.hudGoalsCard.hidden = !hasGoal1 && !hasGoal2;
+        }
+        if (this.el.hudGoalsLabel) {
+          this.el.hudGoalsLabel.textContent = 'Hedef';
+        }
+
+        if (hasGoal1) {
           this.el.hudTileGoalCard.hidden = false;
-          this.el.hudTileGoalCard.querySelector('.hud-card__label').textContent = 'Hedef Taş';
           const forged = this.state.forgedCounts[lvl.targetTileValue] || 0;
           const clamped = Math.min(forged, lvl.targetTileCount);
           this.el.hudGoalTileBadge.textContent = String(lvl.targetTileValue);
           this.el.hudGoalTileBadge.style.background =
             TILE_PALETTE[Math.min(12, lvl.targetTileValue)] || '#FF4F79';
           this.el.hudGoalCount.textContent = `${clamped}/${lvl.targetTileCount}`;
-          this.el.hudGoalCount.parentElement.classList.toggle(
+          this.el.hudTileGoalCard.classList.toggle(
             'goal-chip--done',
             forged >= lvl.targetTileCount
           );

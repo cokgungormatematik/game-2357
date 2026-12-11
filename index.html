@@ -16,12 +16,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=26" />
-  <script defer src="src/levels.js?v=26"></script>
-  <script defer src="src/engine.js?v=26"></script>
-  <script defer src="src/storage.js?v=26"></script>
-  <script defer src="src/audio.js?v=26"></script>
-  <script defer src="src/app.js?v=26"></script>
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <script defer src="src/levels.js?v=27"></script>
+  <script defer src="src/engine.js?v=27"></script>
+  <script defer src="src/storage.js?v=27"></script>
+  <script defer src="src/audio.js?v=27"></script>
+  <script defer src="src/app.js?v=27"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -154,50 +154,37 @@
             </svg>
           </button>
           <button id="btn-sound-game" class="icon-btn" type="button" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat"></button>
-          <button id="btn-theme-game" class="icon-btn" type="button" title="Tema Değiştir" aria-label="Tema Değiştir"></button>
+          <button id="btn-theme-game" class="icon-btn" type="button" title="Tema Değiştir" aria-label="Tema Değiştir" hidden></button>
         </div>
       </header>
 
       <div class="hud-strip">
-        <div class="hud-card">
+        <div class="hud-card hud-card--moves">
           <span class="hud-card__label">Hamle</span>
           <strong id="hud-moves" class="hud-card__value">18</strong>
         </div>
         <div class="hud-card hud-card--score">
-          <div class="hud-card__row">
-            <span class="hud-card__label-group">
-              <span class="hud-card__label">Skor</span>
-              <button id="btn-score-info" class="hud-info-btn" type="button" title="Puanlama Kuralları" aria-label="Puanlama Nasıl Çalışır?">?</button>
-            </span>
-            <span id="hud-target-score" class="hud-card__sub">Hedef: 500</span>
+          <span class="hud-card__label">Skor</span>
+          <div class="hud-score-line">
+            <strong id="hud-score" class="hud-card__value">0</strong>
+            <span id="hud-target-score" class="hud-card__sub">/ 500</span>
           </div>
-          <strong id="hud-score" class="hud-card__value">0</strong>
           <div class="progress-track" aria-hidden="true">
             <div id="hud-score-bar" class="progress-fill" style="width: 0%"></div>
           </div>
         </div>
-        <div id="hud-tile-goal-card" class="hud-card hud-card--goal">
-          <span class="hud-card__label">Hedef Taş</span>
-          <div class="goal-chip">
-            <span id="hud-goal-tile-badge" class="goal-badge">4</span>
-            <strong id="hud-goal-count" class="goal-count">0/2</strong>
+        <div id="hud-goals-card" class="hud-card hud-card--goals">
+          <span id="hud-goals-label" class="hud-card__label">Hedef</span>
+          <div class="hud-goals-row">
+            <div id="hud-tile-goal-card" class="goal-chip">
+              <span id="hud-goal-tile-badge" class="goal-badge">4</span>
+              <strong id="hud-goal-count" class="goal-count">0/2</strong>
+            </div>
+            <div id="hud-ice-goal-card" class="goal-chip" hidden>
+              <span id="hud-goal-tile2-badge" class="goal-badge">6</span>
+              <strong id="hud-ice-count" class="goal-count">0/2</strong>
+            </div>
           </div>
-        </div>
-        <div id="hud-ice-goal-card" class="hud-card hud-card--goal" hidden>
-          <span class="hud-card__label">Hedef 2</span>
-          <div class="goal-chip">
-            <span id="hud-goal-tile2-badge" class="goal-badge">6</span>
-            <strong id="hud-ice-count" class="goal-count">0/2</strong>
-          </div>
-        </div>
-      </div>
-
-      <div id="equation-bar" class="equation-bar" aria-live="polite" hidden>
-        <span id="equation-tag" class="equation-bar__tag">🔒 BONUS</span>
-        <div id="equation-expr" class="equation-bar__expr"></div>
-        <div class="equation-bar__right">
-          <span id="equation-reward" class="equation-bar__reward">+650 · +1</span>
-          <button id="btn-equation-hint" class="equation-hint-btn" type="button" title="Denklem İpucu" aria-label="Denklem İpucu">💡</button>
         </div>
       </div>
 
@@ -214,41 +201,38 @@
 
       <div class="booster-bar" aria-label="Güçlendiriciler">
         <button id="btn-booster-hammer" class="booster-btn" type="button" title="Çekiç: Seçtiğin tek küpü kırar (hamle harcamaz)">
-          <span class="booster-btn__icon booster-btn__icon--hammer" aria-hidden="true">
+          <span class="booster-btn__orb booster-btn__orb--hammer" aria-hidden="true">
             <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-              <rect x="4" y="4" width="20" height="20" rx="7" fill="currentColor" fill-opacity="0.12" />
-              <path d="M13.2 13.8L7.6 19.4a1.6 1.6 0 0 0 2.26 2.26l5.6-5.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M11.7 9.6l4.7-3.1a1.4 1.4 0 0 1 1.75.17l3.18 3.18a1.4 1.4 0 0 1-.08 2.06l-2.85 2.49a1.4 1.4 0 0 1-1.91-.06l-4.88-4.88a1.2 1.2 0 0 1 .09-1.86Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
-              <path d="M21.5 6.5l1.3-1.3M22.8 10.5h1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M13.2 13.8L7.2 19.8a1.7 1.7 0 0 0 2.4 2.4l6-6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11.6 9.4l4.9-3.2a1.4 1.4 0 0 1 1.78.18l3.24 3.24a1.4 1.4 0 0 1-.08 2.1l-2.9 2.54a1.4 1.4 0 0 1-1.95-.06l-5.08-5.08a1.2 1.2 0 0 1 .09-1.72Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+              <path d="M21.8 6.2l1.4-1.4M23.1 10.4h1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
             </svg>
+            <strong id="booster-count-hammer" class="booster-btn__count">2</strong>
           </span>
           <span class="booster-btn__name">Çekiç</span>
-          <strong id="booster-count-hammer" class="booster-btn__count">2</strong>
         </button>
         <button id="btn-booster-plus" class="booster-btn" type="button" title="+1 Büyüt: Seçtiğin sayıyı 1 artırır (hamle harcamaz)">
-          <span class="booster-btn__icon booster-btn__icon--plus" aria-hidden="true">
+          <span class="booster-btn__orb booster-btn__orb--plus" aria-hidden="true">
             <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-              <rect x="4" y="5" width="20" height="19" rx="6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" />
-              <path d="M8.5 14.5h5M11 12v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
-              <path d="M16.4 12.2l1.8-1.4v7.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M14 2.5v2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M6.5 15h6.5M9.75 11.75v6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M16.2 11.4l2.7-2.2v11.6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M15.8 20.8h6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
             </svg>
+            <strong id="booster-count-plus" class="booster-btn__count">2</strong>
           </span>
           <span class="booster-btn__name">+1 Büyüt</span>
-          <strong id="booster-count-plus" class="booster-btn__count">2</strong>
         </button>
         <button id="btn-booster-shuffle" class="booster-btn" type="button" title="Karıştır: Tahtayı ücretsiz karıştırır">
-          <span class="booster-btn__icon booster-btn__icon--shuffle" aria-hidden="true">
+          <span class="booster-btn__orb booster-btn__orb--shuffle" aria-hidden="true">
             <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-              <rect x="4" y="4" width="20" height="20" rx="7" fill="currentColor" fill-opacity="0.12" />
-              <path d="M7.5 10.2h2.2c1.6 0 2.6.9 3.7 2.6l1.2 1.9c1.1 1.7 2.1 2.6 3.7 2.6h2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M18.4 15.1l2.5 2.2-2.5 2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M7.5 17.3h2.2c1.2 0 2.1-.5 2.9-1.5M15.4 11.7c.8-1 1.7-1.5 2.9-1.5h2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M18.4 8l2.5 2.2-2.5 2.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6.5 9.8h2.6c1.8 0 2.9 1 4.1 2.9l1.4 2.2c1.2 1.9 2.3 2.9 4.1 2.9h2.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18.6 15.2l2.9 2.6-2.9 2.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6.5 17.8h2.6c1.3 0 2.4-.6 3.3-1.7M15.6 11.5c.9-1.1 2-1.7 3.3-1.7h2.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18.6 7.2l2.9 2.6-2.9 2.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
+            <strong id="booster-count-shuffle" class="booster-btn__count">2</strong>
           </span>
           <span class="booster-btn__name">Karıştır</span>
-          <strong id="booster-count-shuffle" class="booster-btn__count">2</strong>
         </button>
       </div>
     </section>
@@ -337,13 +321,6 @@
           <div>
             <strong>4'lü ve 5'li Süper Taşlar</strong>
             <p><b>4'lü sıra</b> tüm satırı/sütunu, <b>L veya T</b> şekli 3×3 alanı, <b>5'li sıra (∞)</b> ise seçtiğin sayının hepsini siler!</p>
-          </div>
-        </div>
-        <div class="howto-row">
-          <span class="howto-badge howto-badge--ice">🔒</span>
-          <div>
-            <strong>Gizli Denklem Bonusu</strong>
-            <p>Üstteki <b>?</b> yerine gelecek sayıyı bulup tahtada üret → <b>ekstra puan + 1 hamle</b> kazan! Takılırsan <b>💡</b> ile ipucu al.</p>
           </div>
         </div>
         <div class="howto-row">
