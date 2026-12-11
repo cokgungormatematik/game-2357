@@ -11,9 +11,32 @@
   const COLS = 8;
   const SQUARE_BONUS = 80;
 
+  const SUPERSCRIPTS = {
+    '0': '⁰',
+    '1': '¹',
+    '2': '²',
+    '3': '³',
+    '4': '⁴',
+    '5': '⁵',
+    '6': '⁶',
+    '7': '⁷',
+    '8': '⁸',
+    '9': '⁹',
+  };
+
+  function toSuperscript(num) {
+    return String(num)
+      .split('')
+      .map((ch) => SUPERSCRIPTS[ch] || ch)
+      .join('');
+  }
+
   function displayTileValue(tier, base = 2) {
-    if (!tier || tier <= 0) return 0;
-    return tier * (base || 2);
+    if (!tier || tier <= 0) return '';
+    const b = base || 2;
+    const val = Math.pow(b, tier);
+    if (val <= 9999) return String(val);
+    return `${b}${toSuperscript(tier)}`;
   }
 
   const SPECIAL = Object.freeze({
