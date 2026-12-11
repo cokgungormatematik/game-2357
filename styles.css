@@ -784,8 +784,9 @@ button:focus-visible {
 
 .endless-bases {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-top: 6px;
 }
 

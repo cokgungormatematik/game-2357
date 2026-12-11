@@ -135,9 +135,10 @@
             typeof parsed.dailyStreak === 'number'
               ? Math.max(0, Math.floor(parsed.dailyStreak))
               : 0,
-          endlessBase: [2, 3, 5, 7].includes(parsed.endlessBase)
-            ? parsed.endlessBase
-            : 2,
+          endlessBase:
+            typeof parsed.endlessBase === 'number' && parsed.endlessBase >= 1 && parsed.endlessBase <= 12
+              ? Math.floor(parsed.endlessBase)
+              : 2,
         };
       } catch (_) {
         return defaults;
@@ -337,7 +338,7 @@
 
     setEndlessBase(base) {
       const current = this.load();
-      current.endlessBase = [2, 3, 5, 7].includes(base) ? base : 2;
+      current.endlessBase = base >= 1 && base <= 12 ? Math.floor(base) : 2;
       return this.save(current);
     }
 

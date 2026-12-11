@@ -864,7 +864,7 @@
           const btn = e.target.closest('[data-base]');
           if (!btn) return;
           const base = Number(btn.dataset.base);
-          if (![2, 3, 5, 7].includes(base)) return;
+          if (!(base >= 1 && base <= 12)) return;
           this.progress = this.store.setEndlessBase(base);
           this.sound.playSelect();
           this._vibrate(8);
@@ -1585,7 +1585,7 @@
         this._showBanner(
           type === 'hammer'
             ? '🔨 Kırmak istediğin küpe dokun'
-            : '⬆️ Bir üst kuvvete çıkarmak istediğin sayıya dokun',
+            : '⬆️ Bir sonraki kata yükseltmek istediğin sayıya dokun',
           2400,
           'floating-banner--combo2'
         );

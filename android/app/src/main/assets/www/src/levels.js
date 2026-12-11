@@ -7,109 +7,107 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const WORLD_BASES = [2, 3, 5, 7];
-
   function getLevelBase(level) {
-    if (!level) return 2;
-    if (level.base && WORLD_BASES.includes(level.base)) return level.base;
-    if (!level.worldId) return 2;
-    return WORLD_BASES[(level.worldId - 1) % WORLD_BASES.length];
+    if (!level) return 1;
+    if (level.base >= 1 && level.base <= 12) return level.base;
+    if (level.worldId >= 1 && level.worldId <= 12) return level.worldId;
+    return 2;
   }
 
   const WORLDS = [
     {
       id: 1,
       name: 'Aritmetik Bahçesi',
-      subtitle: "2'nin Kuvvetleri · 2, 4, 8, 16, 32…",
-      icon: '2ⁿ',
+      subtitle: "1'ler Tablosu · 1, 2, 3, 4, 5, 6…",
+      icon: '×1',
       accent: '#10B981',
       accentEnd: '#06B6D4',
     },
     {
       id: 2,
       name: 'Geometri Lagünü',
-      subtitle: "3'ün Kuvvetleri · 3, 9, 27, 81, 243…",
-      icon: '3ⁿ',
+      subtitle: "2'ler Tablosu · 2, 4, 6, 8, 10, 12…",
+      icon: '×2',
       accent: '#2563EB',
       accentEnd: '#38BDF8',
     },
     {
       id: 3,
       name: 'Cebir & Analiz Zirvesi',
-      subtitle: "5'in Katları · 5, 10, 15, 20, 25…",
-      icon: '×5',
+      subtitle: "3'ler Tablosu · 3, 6, 9, 12, 15, 18…",
+      icon: '×3',
       accent: '#7C3AED',
       accentEnd: '#D946EF',
     },
     {
       id: 4,
       name: 'Matris Kanyonu',
-      subtitle: "7'nin Katları · 7, 14, 21, 28, 35…",
-      icon: '×7',
+      subtitle: "4'ler Tablosu · 4, 8, 12, 16, 20, 24…",
+      icon: '×4',
       accent: '#E11D48',
       accentEnd: '#EC4899',
     },
     {
       id: 5,
       name: 'Sayı Teorisi Adası',
-      subtitle: "2'nin Kuvvetleri · Modüler aritmetik",
-      icon: '2ⁿ',
+      subtitle: "5'ler Tablosu · 5, 10, 15, 20, 25, 30…",
+      icon: '×5',
       accent: '#65A30D',
       accentEnd: '#10B981',
     },
     {
       id: 6,
       name: 'Kozmik Topoloji',
-      subtitle: "3'ün Kuvvetleri · Möbius ve fraktallar",
-      icon: '3ⁿ',
+      subtitle: "6'lar Tablosu · 6, 12, 18, 24, 30, 36…",
+      icon: '×6',
       accent: '#4F46E5',
       accentEnd: '#A855F7',
     },
     {
       id: 7,
       name: 'Olasılık Koyu',
-      subtitle: "5'in Katları · Permütasyon ve şans",
-      icon: '×5',
+      subtitle: "7'ler Tablosu · 7, 14, 21, 28, 35, 42…",
+      icon: '×7',
       accent: '#0891B2',
       accentEnd: '#2DD4BF',
     },
     {
       id: 8,
       name: 'Fraktal Ormanı',
-      subtitle: "7'nin Katları · Altın spiral yolu",
-      icon: '×7',
+      subtitle: "8'ler Tablosu · 8, 16, 24, 32, 40, 48…",
+      icon: '×8',
       accent: '#059669',
       accentEnd: '#84CC16',
     },
     {
       id: 9,
       name: 'Kuantum Köprüsü',
-      subtitle: "2'nin Kuvvetleri · Fourier ve Hilbert",
-      icon: '2ⁿ',
+      subtitle: "9'lar Tablosu · 9, 18, 27, 36, 45, 54…",
+      icon: '×9',
       accent: '#9333EA',
       accentEnd: '#F43F5E',
     },
     {
       id: 10,
       name: 'Kriptografi Kalesi',
-      subtitle: "3'ün Kuvvetleri · Anahtarlar ve şifreler",
-      icon: '3ⁿ',
+      subtitle: "10'lar Tablosu · 10, 20, 30, 40, 50…",
+      icon: '×10',
       accent: '#1D4ED8',
       accentEnd: '#06B6D4',
     },
     {
       id: 11,
       name: 'Graf & Ağ Vadisi',
-      subtitle: "5'in Katları · Euler ve Hamilton",
-      icon: '×5',
+      subtitle: "11'ler Tablosu · 11, 22, 33, 44, 55…",
+      icon: '×11',
       accent: '#C026D3',
       accentEnd: '#7C3AED',
     },
     {
       id: 12,
-      name: '2357 Asal Zirvesi',
-      subtitle: "7'nin Katları · Büyük final zirvesi",
-      icon: '×7',
+      name: '2357 Ustalık Zirvesi',
+      subtitle: "12'ler Tablosu · 12, 24, 36, 48, 60…",
+      icon: '×12',
       accent: '#CA8A04',
       accentEnd: '#10B981',
     },
