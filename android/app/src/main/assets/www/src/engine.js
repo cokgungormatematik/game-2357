@@ -7,9 +7,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const ROWS = 7;
-  const COLS = 7;
+  const ROWS = 8;
+  const COLS = 8;
   const SQUARE_BONUS = 80;
+
+  function displayTileValue(tier) {
+    if (!tier || tier <= 0) return 0;
+    return Math.pow(2, tier);
+  }
 
   const SPECIAL = Object.freeze({
     NONE: 'none',
@@ -595,6 +600,7 @@
         spawnedUpgrades: [],
         pointsEarned,
         forgedValueCounts,
+        powerBursts: [],
         specialActivations: totalSpecialActivations,
         activatedSpecialList,
         prismOrigin,
@@ -640,6 +646,7 @@
       const spawnedUpgrades = [];
       const anchorKeys = new Set();
       const forgedValueCounts = {};
+      const powerBursts = [];
       let upgradeBonus = 0;
       let plus2Triggered = 0;
       const primeForged = [];
@@ -676,6 +683,20 @@
           if (isPrimeBonusValue(newValue)) {
             primeForged.push(newValue);
           }
+          // Growing numbers unleash automatic Energy Power Bursts!
+          // Tier 4 (16) -> + Cross | Tier 5 (32) -> 3x3 Shockwave | Tier 6+ (64+) -> Full Row+Col
+          if (newValue >= 4) {
+            const kind =
+              newValue >= 6 ? 'crossline' : newValue === 5 ? 'blast3' : 'plus';
+            powerBursts.push({
+              row: g.anchor.row,
+              col: g.anchor.col,
+              tier: newValue,
+              displayValue: displayTileValue(newValue),
+              kind,
+            });
+            upgradeBonus += newValue >= 6 ? 140 : newValue === 5 ? 80 : 40;
+          }
         } else {
           // 5-in-a-row Prism still credits forging (g.value + 1) toward tile goals
           const prismCreditVal = g.value + (hasPlus2 ? 2 : 1);
@@ -685,6 +706,38 @@
           }
           upgradeBonus += 100;
         }
+      }
+
+      // Expand power bursts from forged 16 / 32 / 64+ tiles
+      if (powerBursts.length > 0) {
+        const powerSeeds = new Set(expanded.clearedKeys);
+        const addPowerCell = (r, c) => {
+          if (this.isPlayable(r, c)) powerSeeds.add(posKey(r, c));
+        };
+        for (const pb of powerBursts) {
+          if (pb.kind === 'plus') {
+            addPowerCell(pb.row - 1, pb.col);
+            addPowerCell(pb.row + 1, pb.col);
+            addPowerCell(pb.row, pb.col - 1);
+            addPowerCell(pb.row, pb.col + 1);
+          } else if (pb.kind === 'blast3') {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                addPowerCell(pb.row + dr, pb.col + dc);
+              }
+            }
+          } else {
+            for (let c = 0; c < COLS; c++) addPowerCell(pb.row, c);
+            for (let r = 0; r < ROWS; r++) addPowerCell(r, pb.col);
+          }
+        }
+        const reExpanded = this.expandSpecialClears(board, powerSeeds);
+        expanded.clearedKeys = reExpanded.clearedKeys;
+        expanded.specialActivations = Math.max(
+          expanded.specialActivations,
+          reExpanded.specialActivations
+        );
+        expanded.activatedSpecialList = reExpanded.activatedSpecialList;
       }
 
       let baseSum = 0;
@@ -733,6 +786,7 @@
         spawnedUpgrades,
         pointsEarned,
         forgedValueCounts,
+        powerBursts,
         specialActivations: expanded.specialActivations,
         activatedSpecialList: expanded.activatedSpecialList,
         prismOrigin: null,
@@ -1056,6 +1110,7 @@
     SQUARE_BONUS,
     SPECIAL,
     OPERATOR,
+    displayTileValue,
     isPrimeBonusValue,
     MatchEngine,
     posKey,

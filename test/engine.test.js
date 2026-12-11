@@ -11,8 +11,15 @@ const {
 } = require('../src/engine.js');
 
 function buildBoardFromGrid(engine, grid) {
-  return grid.map((row, r) =>
-    row.map((cell, c) => {
+  return Array.from({ length: ROWS }, (_, r) =>
+    Array.from({ length: COLS }, (__, c) => {
+      const row = grid[r];
+      if (!row || c >= row.length) {
+        // Non-matching filler values for legacy 7x7 fixture grids on 8x8 board
+        const fillerVal = 9 + ((r * 2 + c) % 4);
+        return engine.createTile(fillerVal, r, c, SPECIAL.NONE);
+      }
+      const cell = row[c];
       if (cell === null) return null;
       if (typeof cell === 'number') {
         return engine.createTile(cell, r, c, SPECIAL.NONE);

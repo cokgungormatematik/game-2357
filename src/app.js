@@ -4,7 +4,8 @@
   if (typeof document === 'undefined') return;
 
   const { WORLDS, CAMPAIGN_LEVELS, ENDLESS_LEVEL, getLevelById, countLevelIce, getLevelEquation } = globalThis.NumCrushLevels;
-  const { ROWS, COLS, SPECIAL, OPERATOR, MatchEngine, posKey } = globalThis.NumCrushEngine;
+  const { ROWS, COLS, SPECIAL, OPERATOR, displayTileValue, MatchEngine, posKey } = globalThis.NumCrushEngine;
+  const fmtTile = (tier) => String(displayTileValue(tier));
   const { ProgressStore, MAX_LIVES, STAR_CHEST_MILESTONES } = globalThis.NumCrushStorage;
   const { SoundEngine } = globalThis.NumCrushAudio;
 
@@ -1106,14 +1107,14 @@
 
       if (lvl.targetTileValue && lvl.targetTileCount > 0) {
         this.el.previewTileItem.hidden = false;
-        this.el.previewTile.textContent = `${lvl.targetTileCount}× ${lvl.targetTileValue}`;
+        this.el.previewTile.textContent = `${lvl.targetTileCount}× ${fmtTile(lvl.targetTileValue)}`;
       } else {
         this.el.previewTileItem.hidden = true;
       }
 
       if (lvl.targetTile2Value && lvl.targetTile2Count > 0) {
         this.el.previewIceItem.hidden = false;
-        this.el.previewIce.textContent = `${lvl.targetTile2Count}× ${lvl.targetTile2Value}`;
+        this.el.previewIce.textContent = `${lvl.targetTile2Count}× ${fmtTile(lvl.targetTile2Value)}`;
       } else {
         this.el.previewIceItem.hidden = true;
       }
@@ -1158,10 +1159,10 @@
     _formatLevelDesc(lvl) {
       const goals = [`${lvl.targetScore} puan`];
       if (lvl.targetTileValue && lvl.targetTileCount > 0) {
-        goals.push(`${lvl.targetTileCount}× ${lvl.targetTileValue} taşı`);
+        goals.push(`${lvl.targetTileCount}× ${fmtTile(lvl.targetTileValue)} taşı`);
       }
       if (lvl.targetTile2Value && lvl.targetTile2Count > 0) {
-        goals.push(`${lvl.targetTile2Count}× ${lvl.targetTile2Value} taşı`);
+        goals.push(`${lvl.targetTile2Count}× ${fmtTile(lvl.targetTile2Value)} taşı`);
       }
       return `${lvl.movesLimit} hamlede ${goals.join(', ')} hedefini tamamla.`;
     }
@@ -1300,7 +1301,7 @@
       this.el.homeTotalStars.textContent = `★ ${totalStars} / ${CAMPAIGN_LEVELS.length * 3}`;
       this._renderStarChest(totalStars);
       this.el.homeEndlessBest.textContent = String(this.progress.endlessHighScore);
-      this.el.homeEndlessMaxTile.textContent = String(this.progress.endlessMaxTile);
+      this.el.homeEndlessMaxTile.textContent = fmtTile(this.progress.endlessMaxTile);
     }
 
     _renderStarChest(totalStars) {
@@ -1681,7 +1682,7 @@
         if (this.el.hudGoalsCard) this.el.hudGoalsCard.hidden = false;
         if (this.el.hudGoalsLabel) this.el.hudGoalsLabel.textContent = 'En Büyük';
         this.el.hudTileGoalCard.hidden = false;
-        this.el.hudGoalTileBadge.textContent = String(this.state.highestTile);
+        this.el.hudGoalTileBadge.textContent = fmtTile(this.state.highestTile);
         this.el.hudGoalTileBadge.style.background =
           TILE_PALETTE[Math.min(12, this.state.highestTile)] || '#10B981';
         this.el.hudGoalCount.textContent = '';
@@ -1705,7 +1706,7 @@
           this.el.hudTileGoalCard.hidden = false;
           const forged = this.state.forgedCounts[lvl.targetTileValue] || 0;
           const clamped = Math.min(forged, lvl.targetTileCount);
-          this.el.hudGoalTileBadge.textContent = String(lvl.targetTileValue);
+          this.el.hudGoalTileBadge.textContent = fmtTile(lvl.targetTileValue);
           this.el.hudGoalTileBadge.style.background =
             TILE_PALETTE[Math.min(12, lvl.targetTileValue)] || '#FF4F79';
           this.el.hudGoalCount.textContent = `${clamped}/${lvl.targetTileCount}`;
@@ -1725,7 +1726,7 @@
           const forged2 = this.state.forgedCounts[lvl.targetTile2Value] || 0;
           const clamped2 = Math.min(forged2, lvl.targetTile2Count);
           if (this.el.hudGoalTile2Badge) {
-            this.el.hudGoalTile2Badge.textContent = String(lvl.targetTile2Value);
+            this.el.hudGoalTile2Badge.textContent = fmtTile(lvl.targetTile2Value);
             this.el.hudGoalTile2Badge.style.background =
               TILE_PALETTE[Math.min(12, lvl.targetTile2Value)] || '#4F6EF7';
           }
@@ -1860,11 +1861,19 @@
         el.style.setProperty('--enter-delay', `${(tile.row + tile.col) * 16}ms`);
       }
 
+      const shownNum = isPrism ? '∞' : fmtTile(tile.value);
+      const digitClass =
+        !isPrism && shownNum.length >= 4
+          ? ' tile__num--4d'
+          : !isPrism && shownNum.length === 3
+            ? ' tile__num--3d'
+            : '';
+
       el.setAttribute('role', 'gridcell');
       el.setAttribute('tabindex', '0');
       el.setAttribute(
         'aria-label',
-        isPrism ? 'Prizma taşı' : `Sayı ${tile.value}`
+        isPrism ? 'Prizma taşı' : `Sayı ${shownNum}`
       );
 
       const face = document.createElement('div');
@@ -1877,13 +1886,13 @@
         !isPrism && tile.op === OPERATOR.MUL2
           ? '<span class="tile__op tile__op--mul2" aria-hidden="true">×2</span>'
           : !isPrism && tile.op === OPERATOR.PLUS2
-            ? '<span class="tile__op tile__op--plus2" aria-hidden="true">+2</span>'
+            ? '<span class="tile__op tile__op--plus2" aria-hidden="true">×4</span>'
             : '';
       face.innerHTML =
         buildGlyphSvg(tile.value, tile.special) +
         sweepHtml +
         buildTierAccentsHtml(tile.value, tile.special) +
-        `<span class="tile__num">${isPrism ? '∞' : tile.value}</span>` +
+        `<span class="tile__num${digitClass}">${shownNum}</span>` +
         opHtml +
         buildSpecialOverlaySvg(tile.special);
 
@@ -2234,9 +2243,26 @@
         this.state.mergeTargets = pendingStep.mergeTargets || {};
         this._renderBoard();
 
-        if (pendingStep.specialActivations > 0) {
+        const hasPowerBursts =
+          pendingStep.powerBursts && pendingStep.powerBursts.length > 0;
+        if (pendingStep.specialActivations > 0 || hasPowerBursts) {
           this.sound.playSpecial();
-          this._shakeBoard(pendingStep.specialActivations >= 2 ? 'lg' : 'sm');
+          this._shakeBoard(
+            pendingStep.specialActivations >= 2 ||
+              (hasPowerBursts && pendingStep.powerBursts.some((p) => p.tier >= 5))
+              ? 'lg'
+              : 'sm'
+          );
+          if (hasPowerBursts) {
+            for (const pb of pendingStep.powerBursts) {
+              const c = TILE_PALETTE[Math.min(12, pb.tier)] || '#8B5CF6';
+              this.fx.burstRing(pb.row, pb.col, c, pb.tier >= 6 ? 2.4 : pb.tier === 5 ? 1.9 : 1.4);
+              if (pb.kind === 'crossline') {
+                this.fx.burstBeam('row', pb.row, c);
+                this.fx.burstBeam('col', pb.col, c);
+              }
+            }
+          }
         } else {
           this.sound.playMatch(comboStep);
           if (comboStep >= 3) {
@@ -2244,7 +2270,19 @@
           }
         }
 
-        if (comboStep >= 2) {
+        if (hasPowerBursts && comboStep < 3) {
+          const topBurst = pendingStep.powerBursts.reduce((best, p) =>
+            p.tier > best.tier ? p : best
+          );
+          const pbLabel =
+            topBurst.kind === 'crossline'
+              ? `🌟 ${topBurst.displayValue} SÜPER HAT!`
+              : topBurst.kind === 'blast3'
+                ? `💥 ${topBurst.displayValue} ŞOK DALGASI!`
+                : `⚡ ${topBurst.displayValue} + PATLAMA!`;
+          this._showBanner(pbLabel, 1350, 'floating-banner--combo4');
+          this.fx.burstConfetti(topBurst.tier >= 5 ? 36 : 22);
+        } else if (comboStep >= 2) {
           const seed = this.state.movesMade + comboStep;
           const text =
             comboStep >= 4
@@ -2266,10 +2304,10 @@
           this._showBanner('HARİKASIN! ×2 ÇARPAN!', 1200, 'floating-banner--combo3');
           this.fx.burstConfetti(26);
         } else if (pendingStep.plus2Triggered > 0) {
-          this._showBanner('SÜPER HAMLE! +2 SIÇRAMA!', 1200, 'floating-banner--combo3');
+          this._showBanner('SÜPER HAMLE! ×4 SIÇRAMA!', 1200, 'floating-banner--combo3');
           this.fx.burstConfetti(26);
         } else if (pendingStep.primeForged && pendingStep.primeForged.length > 0) {
-          this._showBanner(`MATEMATİK DEHASI! ASAL ${pendingStep.primeForged[0]}!`, 1150, 'floating-banner--combo2');
+          this._showBanner(`HARİKASIN! ${fmtTile(pendingStep.primeForged[0])} GÜÇ BONUSU!`, 1150, 'floating-banner--combo2');
         } else if (pendingStep.squareMatches > 0 && pendingStep.specialActivations === 0) {
           this._showBanner('MÜTHİŞ! 2×2 KARE (+80)', 1100, 'floating-banner--combo2');
         }
@@ -2531,7 +2569,7 @@
         this.el.loseSubtitle.textContent = !scoreMet
           ? `Hedef ${lvl.targetScore} puandı, tekrar dene!`
           : !tileGoalMet
-            ? `Hedef ${lvl.targetTileCount}× ${lvl.targetTileValue} üretmekti!`
+            ? `Hedef ${lvl.targetTileCount}× ${fmtTile(lvl.targetTileValue)} üretmekti!`
             : !tileGoal2Met
               ? `Hedef ${lvl.targetTile2Count}× ${lvl.targetTile2Value} üretmekti!`
               : `Hamlen bitti, tekrar dene!`;
