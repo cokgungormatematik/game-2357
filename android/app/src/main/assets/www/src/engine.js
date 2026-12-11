@@ -502,26 +502,93 @@
           for (let c = 0; c < COLS; c++) addCell(r, c);
         }
       } else if (isPrismA || isPrismB) {
+        // Prism + Number: keep all existing target tiles! Transform the Prism + up to 5 small tiles INTO targetVal
         const prismPos = isPrismA ? a : b;
+        const otherPos = isPrismA ? b : a;
         const otherTile = isPrismA ? tileB : tileA;
-        skipAutoPrism.add(posKey(prismPos.row, prismPos.col));
+        const targetVal = otherTile.value > 0 ? otherTile.value : 1;
         prismOrigin = { row: prismPos.row, col: prismPos.col };
-        explicitSpecialList.push({
-          row: prismPos.row,
-          col: prismPos.col,
-          special: SPECIAL.PRISM,
-          value: 0,
-        });
-        explicitActivations += 1;
+
+        const nearCandidates = [];
+        const otherCandidates = [];
+        const isAdjacentToTarget = (r, c) => {
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            if (nr === otherPos.row && nc === otherPos.col) return true;
+            if (nr === prismPos.row && nc === prismPos.col) return true;
+            const nt = board[nr][nc];
+            if (nt && nt.value === targetVal) return true;
+          }
+          return false;
+        };
 
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            const candidate = board[r][c];
-            if (candidate && candidate.value === otherTile.value) {
-              addCell(r, c);
+            if (!this.isPlayable(r, c)) continue;
+            if (r === prismPos.row && c === prismPos.col) continue;
+            if (r === otherPos.row && c === otherPos.col) continue;
+            const cand = board[r][c];
+            if (!cand || cand.special !== SPECIAL.NONE) continue;
+            if (cand.value <= 0 || cand.value === targetVal) continue;
+            // Protect higher-tier tiles (never downgrade a bigger tile)
+            if (cand.value >= Math.max(4, targetVal)) continue;
+            if (isAdjacentToTarget(r, c)) {
+              nearCandidates.push({ row: r, col: c });
+            } else {
+              otherCandidates.push({ row: r, col: c });
             }
           }
         }
+
+        const shuffleInPlace = (arr) => {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(this.rng() * (i + 1));
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+          }
+        };
+        shuffleInPlace(nearCandidates);
+        shuffleInPlace(otherCandidates);
+
+        const chosen = [...nearCandidates, ...otherCandidates].slice(0, 5);
+        const transformPositions = [prismPos, ...chosen];
+        const clearedKeys = new Set();
+        const spawnedUpgrades = [];
+        for (const p of transformPositions) {
+          clearedKeys.add(posKey(p.row, p.col));
+          spawnedUpgrades.push(
+            this.createTile(targetVal, p.row, p.col, SPECIAL.NONE)
+          );
+        }
+
+        const forgedValueCounts = { [targetVal]: spawnedUpgrades.length };
+        const pointsEarned =
+          (spawnedUpgrades.length * targetVal * 25 + 100) * comboStep;
+
+        return {
+          clearedPositions: transformPositions,
+          clearedKeys,
+          spawnedUpgrades,
+          pointsEarned,
+          forgedValueCounts,
+          powerBursts: [],
+          specialActivations: 1,
+          activatedSpecialList: [
+            {
+              row: prismPos.row,
+              col: prismPos.col,
+              special: SPECIAL.PRISM,
+              value: targetVal,
+            },
+          ],
+          prismOrigin,
+          mergeTargets: {},
+          squareMatches: 0,
+        };
       } else {
         // Both are non-prism specials
         const spA = tileA.special;

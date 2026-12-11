@@ -184,33 +184,32 @@ test('5-in-a-row spawns PRISM special (value 0)', () => {
 test('special swaps and chained BFS activations clear expected cells without infinite loops', () => {
   const engine = new MatchEngine({ rng: makeSeededRng(5) });
 
-  // Build board with prism at (3,3), number 2s, a chained row bomb at (0,0) with value 2, and a column bomb at (0,6)
+  // Build board with prism at (3,3) swapped with tile 2 at (3,4)
   const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
   grid[3][3] = { v: 0, s: SPECIAL.PRISM };
   grid[3][4] = 2;
-  grid[0][0] = { v: 2, s: SPECIAL.ROW };
-  grid[0][6] = { v: 3, s: SPECIAL.COLUMN };
   grid[5][2] = 2;
 
   const board = buildBoardFromGrid(engine, grid);
   const step = engine.resolveSpecialSwap(board, { row: 3, col: 3 }, { row: 3, col: 4 }, 1);
   assert.ok(step !== null);
+  // Prism + up to 5 small tiles transform INTO 2; existing 2s at (3,4) and (5,2) are preserved!
   assert.ok(step.clearedKeys.has(posKey(3, 3)));
-  assert.ok(step.clearedKeys.has(posKey(5, 2)));
-  // Row 0 cleared via chained ROW special at (0,0), which in turn triggers COLUMN special at (0,6)
-  assert.ok(step.clearedKeys.has(posKey(0, 3)));
-  assert.ok(step.clearedKeys.has(posKey(6, 6)));
+  assert.equal(step.clearedKeys.has(posKey(3, 4)), false);
+  assert.equal(step.clearedKeys.has(posKey(5, 2)), false);
+  assert.equal(step.spawnedUpgrades.length, 6);
+  assert.ok(step.spawnedUpgrades.every((u) => u.value === 2));
+  assert.equal(step.forgedValueCounts[2], 6);
   assert.deepEqual(step.prismOrigin, { row: 3, col: 3 });
-  assert.ok(
-    step.activatedSpecialList.some(
-      (s) => s.row === 0 && s.col === 0 && s.special === SPECIAL.ROW
-    )
-  );
-  assert.ok(
-    step.activatedSpecialList.some(
-      (s) => s.row === 0 && s.col === 6 && s.special === SPECIAL.COLUMN
-    )
-  );
+
+  // Chained ROW + COLUMN special swap clears row & column without infinite loops
+  const chainGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
+  chainGrid[0][0] = { v: 2, s: SPECIAL.ROW };
+  chainGrid[0][1] = { v: 2, s: SPECIAL.COLUMN };
+  const chainBoard = buildBoardFromGrid(engine, chainGrid);
+  const chainStep = engine.resolveSpecialSwap(chainBoard, { row: 0, col: 0 }, { row: 0, col: 1 }, 1);
+  assert.ok(chainStep.clearedKeys.has(posKey(0, 5)));
+  assert.ok(chainStep.clearedKeys.has(posKey(5, 1)));
 
   // Prism + Prism clears entire board (49 cells)
   const prismGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
