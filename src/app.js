@@ -1359,16 +1359,19 @@
       const rewardName = names[status.nextRewardType] || 'Joker';
       this.el.dailyRewardBar.classList.toggle('daily-reward-bar--claimed', !status.canClaim);
       if (status.canClaim) {
-        this.el.dailyRewardTitle.textContent = `Günlük Hediye: +1 ${rewardName}!`;
-        this.el.dailyRewardDesc.textContent =
-          status.streak > 0
-            ? `${status.streak} günlük seri! Bugünkü hediyeni al.`
-            : 'Her gün giriş yap, ücretsiz +1 joker kazan.';
+        if (status.isBoosterDay) {
+          this.el.dailyRewardTitle.textContent = `3. Gün Seri Ödülü: +1 ${rewardName}!`;
+          this.el.dailyRewardDesc.textContent = `Harika seri! Bugünkü özel joker ödülünü al.`;
+        } else {
+          const daysLeft = 3 - (status.projectedStreak % 3);
+          this.el.dailyRewardTitle.textContent = `Günlük Ödül: Tam Can ♥`;
+          this.el.dailyRewardDesc.textContent = `Joker ödülüne ${daysLeft} gün kaldı (her 3. günde +1 joker).`;
+        }
         this.el.btnClaimDaily.disabled = false;
         this.el.btnClaimDaily.textContent = 'Hediyeyi Al';
       } else {
         this.el.dailyRewardTitle.textContent = `Bugünkü Hediye Alındı ✓`;
-        this.el.dailyRewardDesc.textContent = `${status.streak} günlük seri devam ediyor — yarın tekrar gel!`;
+        this.el.dailyRewardDesc.textContent = `${status.streak} günlük seri devam ediyor — her 3. günde +1 joker!`;
         this.el.btnClaimDaily.disabled = true;
         this.el.btnClaimDaily.textContent = 'Alındı';
       }
@@ -1412,7 +1415,7 @@
       this.el.starChestFill.style.width = `${pct}%`;
       const ready = totalStars >= next;
       this.el.starChestLabel.textContent = ready
-        ? `🎁 ${next} ★ Sandığı Hazır! (+3 Güç & Tam Can)`
+        ? `🎁 ${next} ★ Sandığı Hazır! (+1 Joker & Tam Can)`
         : `🎁 Yıldız Sandığı: ${totalStars} / ${next} ★`;
       this.el.btnClaimChest.disabled = !ready;
       this.el.btnClaimChest.textContent = ready ? '🎁 Aç!' : `${next} ★`;
@@ -2638,16 +2641,13 @@
         this.sound.playWin();
         this._vibrate([18, 35, 18, 35, 42]);
 
-        const gotBonusBooster = prevStars < 3 && stars === 3;
         this.el.winStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         this.el.winScore.textContent = String(this.state.score);
         const hasNext = Boolean(getLevelById(lvl.id + 1));
         this.el.winTitle.textContent = hasNext ? 'Bölüm Tamamlandı!' : 'Tüm Bölümler Bitti!';
-        this.el.winSubtitle.textContent = gotBonusBooster
-          ? `3 Yıldız! +1 Güçlendirici kazandın!`
-          : hasNext
-            ? `${stars} yıldızla sonraki bölüme hazırsın!`
-            : 'Tebrikler! 60 bölümün tamamını ustalıkla bitirdin.';
+        this.el.winSubtitle.textContent = hasNext
+          ? `${stars} yıldızla sonraki bölüme hazırsın!`
+          : 'Tebrikler! 60 bölümün tamamını ustalıkla bitirdin.';
         this.el.btnNextLevel.hidden = !hasNext;
         this._openDialog(this.el.dialogWin);
         return;

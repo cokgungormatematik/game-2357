@@ -11,13 +11,13 @@
   const MAX_CAMPAIGN_LEVEL = 60;
   const MAX_LIVES = 5;
   const LIFE_REGEN_MS = 30 * 60 * 1000;
-  const STAR_CHEST_MILESTONES = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180];
+  const STAR_CHEST_MILESTONES = [25, 50, 75, 100, 125, 150, 175];
 
   function createDefaultBoosters() {
     return {
-      hammer: 2,
-      plusOne: 2,
-      shuffle: 2,
+      hammer: 1,
+      plusOne: 1,
+      shuffle: 1,
     };
   }
 
@@ -262,30 +262,22 @@
         return { ok: false, progress: current };
       }
       current.claimedChests.push(milestone);
-      current.boosters.hammer += 1;
-      current.boosters.plusOne += 1;
-      current.boosters.shuffle += 1;
+      const types = ['hammer', 'plusOne', 'shuffle'];
+      const rewardType = types[(current.claimedChests.length - 1) % types.length];
+      current.boosters[rewardType] = (current.boosters[rewardType] || 0) + 1;
       current.lives = MAX_LIVES;
       current.lastLifeLostAt = null;
-      return { ok: true, progress: this.save(current) };
+      return { ok: true, rewardType, progress: this.save(current) };
     }
 
     recordLevelWin(levelId, stars) {
       const current = this.load();
       const clampedStars = Math.max(1, Math.min(3, Math.floor(stars)));
       const prevStars = Number(current.levelStars[levelId] || 0);
-      const isFirstThreeStar = prevStars < 3 && clampedStars === 3;
       current.levelStars[levelId] = Math.max(prevStars, clampedStars);
 
       if (levelId >= current.unlockedLevel && levelId < MAX_CAMPAIGN_LEVEL) {
         current.unlockedLevel = levelId + 1;
-      }
-
-      // First time earning 3 stars on a level grants a cycling booster reward!
-      if (isFirstThreeStar) {
-        const types = ['hammer', 'plusOne', 'shuffle'];
-        const rewardType = types[(levelId - 1) % types.length];
-        current.boosters[rewardType] += 1;
       }
 
       return this.save(current);
@@ -295,12 +287,22 @@
       const current = this.load();
       const today = formatLocalDate(now);
       const canClaim = current.lastDailyClaimDate !== today;
+      const yesterday = formatLocalDate(now - 24 * 60 * 60 * 1000);
+      const projectedStreak = canClaim
+        ? current.lastDailyClaimDate === yesterday
+          ? (current.dailyStreak || 0) + 1
+          : 1
+        : current.dailyStreak || 1;
+      const isBoosterDay = projectedStreak % 3 === 0;
       const types = ['hammer', 'plusOne', 'shuffle'];
-      const nextStreak = canClaim ? (current.dailyStreak || 0) + 1 : current.dailyStreak || 1;
-      const nextRewardType = types[(nextStreak - 1) % types.length];
+      const nextRewardType = isBoosterDay
+        ? types[(Math.floor(projectedStreak / 3) - 1) % types.length]
+        : 'lives';
       return {
         canClaim,
         streak: current.dailyStreak || 0,
+        projectedStreak,
+        isBoosterDay,
         nextRewardType,
       };
     }
@@ -314,11 +316,17 @@
       const yesterday = formatLocalDate(now - 24 * 60 * 60 * 1000);
       const nextStreak =
         current.lastDailyClaimDate === yesterday ? (current.dailyStreak || 0) + 1 : 1;
-      const types = ['hammer', 'plusOne', 'shuffle'];
-      const rewardType = types[(nextStreak - 1) % types.length];
       current.lastDailyClaimDate = today;
       current.dailyStreak = nextStreak;
-      current.boosters[rewardType] = (current.boosters[rewardType] || 0) + 1;
+      let rewardType = 'lives';
+      if (nextStreak % 3 === 0) {
+        const types = ['hammer', 'plusOne', 'shuffle'];
+        rewardType = types[(Math.floor(nextStreak / 3) - 1) % types.length];
+        current.boosters[rewardType] = (current.boosters[rewardType] || 0) + 1;
+      } else {
+        current.lives = MAX_LIVES;
+        current.lastLifeLostAt = null;
+      }
       return {
         ok: true,
         streak: nextStreak,

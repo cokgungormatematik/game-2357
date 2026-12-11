@@ -34,6 +34,9 @@
   function displayTileValue(tier, base = 2) {
     if (!tier || tier <= 0) return '';
     const b = base || 2;
+    if (b === 5 || b === 7) {
+      return String(tier * b);
+    }
     const val = Math.pow(b, tier);
     if (val <= 9999) return String(val);
     return `${b}${toSuperscript(tier)}`;
@@ -719,11 +722,11 @@
           if (isPrimeBonusValue(newValue)) {
             primeForged.push(newValue);
           }
-          // Growing numbers unleash automatic Energy Power Bursts!
-          // Tier 4 (16) -> + Cross | Tier 5 (32) -> 3x3 Shockwave | Tier 6+ (64+) -> Full Row+Col
-          if (newValue >= 4) {
-            const kind =
-              newValue >= 6 ? 'crossline' : newValue === 5 ? 'blast3' : 'plus';
+          // Controlled Energy Power Bursts only on major milestone tiers (5+):
+          // Tier 5 (32 / 243 / 25 / 35) -> + Cross (4 neighbors)
+          // Tier 6+ (64 / 729 / 30 / 42) -> 3x3 Shockwave
+          if (newValue >= 5) {
+            const kind = newValue >= 6 ? 'blast3' : 'plus';
             powerBursts.push({
               row: g.anchor.row,
               col: g.anchor.col,
@@ -731,7 +734,7 @@
               displayValue: displayTileValue(newValue, this.base),
               kind,
             });
-            upgradeBonus += newValue >= 6 ? 140 : newValue === 5 ? 80 : 40;
+            upgradeBonus += newValue >= 6 ? 90 : 45;
           }
         } else {
           // 5-in-a-row Prism still credits forging (g.value + 1) toward tile goals
@@ -952,7 +955,29 @@
           }
           const spawnCount = writeRow - top + 1;
           while (writeRow >= top) {
-            const val = this._randomSpawnValue(maxSpawnValue);
+            // Anti-cascade smart spawn: avoid accidental 3-in-a-row or 2x2 from newly falling tiles
+            const forbidden = new Set();
+            const b1 = writeRow + 1 < ROWS ? next[writeRow + 1][c] : null;
+            const b2 = writeRow + 2 < ROWS ? next[writeRow + 2][c] : null;
+            if (b1 && b2 && b1.value === b2.value) forbidden.add(b1.value);
+            const l1 = c - 1 >= 0 ? next[writeRow][c - 1] : null;
+            const l2 = c - 2 >= 0 ? next[writeRow][c - 2] : null;
+            if (l1 && l2 && l1.value === l2.value) forbidden.add(l1.value);
+            const bl = writeRow + 1 < ROWS && c - 1 >= 0 ? next[writeRow + 1][c - 1] : null;
+            if (b1 && l1 && bl && b1.value === l1.value && b1.value === bl.value) {
+              forbidden.add(b1.value);
+            }
+
+            let val = this._randomSpawnValue(maxSpawnValue);
+            if (forbidden.has(val)) {
+              const allowed = [];
+              for (let v = 1; v <= maxSpawnValue; v++) {
+                if (!forbidden.has(v)) allowed.push(v);
+              }
+              if (allowed.length > 0) {
+                val = allowed[Math.floor(this.rng() * allowed.length)];
+              }
+            }
             const spawned = this.createTile(val, writeRow, c, SPECIAL.NONE, this._rollOperator());
             next[writeRow][c] = spawned;
             spawnedIds.add(spawned.id);

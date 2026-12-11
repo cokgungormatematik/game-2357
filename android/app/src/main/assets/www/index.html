@@ -16,12 +16,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=37" />
-  <script defer src="src/levels.js?v=37"></script>
-  <script defer src="src/engine.js?v=37"></script>
-  <script defer src="src/storage.js?v=37"></script>
-  <script defer src="src/audio.js?v=37"></script>
-  <script defer src="src/app.js?v=37"></script>
+  <link rel="stylesheet" href="styles.css?v=38" />
+  <script defer src="src/levels.js?v=38"></script>
+  <script defer src="src/engine.js?v=38"></script>
+  <script defer src="src/storage.js?v=38"></script>
+  <script defer src="src/audio.js?v=38"></script>
+  <script defer src="src/app.js?v=38"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -128,8 +128,8 @@
             <div id="endless-bases" class="endless-bases" role="group" aria-label="Sonsuz Mod Taban Seçimi">
               <button class="base-pill base-pill--active" type="button" data-base="2">2ⁿ</button>
               <button class="base-pill" type="button" data-base="3">3ⁿ</button>
-              <button class="base-pill" type="button" data-base="5">5ⁿ</button>
-              <button class="base-pill" type="button" data-base="7">7ⁿ</button>
+              <button class="base-pill" type="button" data-base="5">×5</button>
+              <button class="base-pill" type="button" data-base="7">×7</button>
             </div>
           </div>
           <button id="btn-play-endless" class="secondary-btn" type="button">Oyna</button>
@@ -320,17 +320,17 @@
       </div>
       <div class="howto-list">
         <div class="howto-row">
-          <span class="howto-badge howto-badge--merge">2ⁿ</span>
+          <span class="howto-badge howto-badge--merge">2357</span>
           <div>
-            <strong>2, 3, 5 ve 7'nin Kuvvetlerini Büyüt!</strong>
-            <p>Her dünya bir asal sayının kuvvetleriyle oynanır: Dünya 1 <b>(2-4-8-16…)</b>, Dünya 2 <b>(3-9-27-81…)</b>, Dünya 3 <b>(5-25-125-625…)</b>, Dünya 4 <b>(7-49-343-2401-7⁵…)</b>. Aynı 3 sayı birleşip bir üst kuvvete büyür.</p>
+            <strong>2ⁿ, 3ⁿ, ×5 ve ×7 Dünyaları!</strong>
+            <p>Dünya 1 <b>(2-4-8-16-32…)</b> ve Dünya 2 <b>(3-9-27-81…)</b> kuvvetleriyle; Dünya 3 <b>(5-10-15-20…)</b> ve Dünya 4 <b>(7-14-21-28…)</b> katlarıyla oynanır.</p>
           </div>
         </div>
         <div class="howto-row">
           <span class="howto-badge howto-badge--square">⚡</span>
           <div>
-            <strong>Büyük Sayı = Süper Güç + Koruma!</strong>
-            <p>4. kattan itibaren ürettiğin büyük taşlar etrafındaki <b>küçük taşları otomatik patlatır</b>; ama diğer büyük taşlarına asla zarar vermez!</p>
+            <strong>Büyük Sayı = Kontrollü Güç!</strong>
+            <p>5. kattan itibaren (ör. <b>32, 64, 243, 25, 35</b>) ürettiğin taşlar etrafındaki küçük taşları temizler; büyük taşlarına asla zarar vermez!</p>
           </div>
         </div>
         <div class="howto-row">

@@ -126,31 +126,31 @@ test('Lives system consumes, regenerates over time, prevents going below 0, and 
   assert.equal(refilled.lastLifeLostAt, null);
 });
 
-test('Boosters and Star Chests consume, reward on 3-star wins, and claim milestones once', () => {
+test('Boosters and Star Chests consume, reward at 25-star milestones, and claim once', () => {
   const store = new ProgressStore(createMemoryAdapter());
   let p = store.load();
-  assert.deepEqual(p.boosters, { hammer: 2, plusOne: 2, shuffle: 2 });
+  assert.deepEqual(p.boosters, { hammer: 1, plusOne: 1, shuffle: 1 });
 
-  // Use hammer twice, third fails
-  assert.equal(store.useBooster('hammer').ok, true);
+  // Use hammer once, second fails
   assert.equal(store.useBooster('hammer').ok, true);
   assert.equal(store.useBooster('hammer').ok, false);
 
-  // First 3-star win on level 1 rewards +1 hammer
+  // 3-star win on level 1 does not give a free booster directly
   p = store.recordLevelWin(1, 3);
-  assert.equal(p.boosters.hammer, 1);
+  assert.equal(p.boosters.hammer, 0);
 
-  // Cannot claim 15-star chest with only 3 stars
-  assert.equal(store.claimStarChest(15).ok, false);
+  // Cannot claim 25-star chest with only 3 stars
+  assert.equal(store.claimStarChest(25).ok, false);
 
-  // Earn 3 stars on levels 2..5 (total 15 stars) and claim chest
-  for (let lvl = 2; lvl <= 5; lvl++) {
+  // Earn 3 stars on levels 2..9 (total 27 stars) and claim 25-star chest
+  for (let lvl = 2; lvl <= 9; lvl++) {
     store.recordLevelWin(lvl, 3);
   }
   store.consumeLife(1000);
-  const chestRes = store.claimStarChest(15);
+  const chestRes = store.claimStarChest(25);
   assert.equal(chestRes.ok, true);
   assert.equal(chestRes.progress.lives, MAX_LIVES);
+  assert.equal(chestRes.progress.boosters.hammer, 1);
   // Duplicate claim rejected
-  assert.equal(store.claimStarChest(15).ok, false);
+  assert.equal(store.claimStarChest(25).ok, false);
 });
