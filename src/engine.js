@@ -410,6 +410,9 @@
 
         const addTarget = (r, c) => {
           if (!this.isPlayable(r, c)) return;
+          const cand = board[r][c];
+          // Protect hard-earned 16+ (tier >= 4) tiles from accidental bomb blasts
+          if (cand && cand.value >= 4 && cand.special === SPECIAL.NONE) return;
           const tKey = posKey(r, c);
           if (!cleared.has(tKey)) {
             cleared.add(tKey);
@@ -471,8 +474,13 @@
       let prismOrigin = null;
       let explicitActivations = 0;
 
-      const addCell = (r, c) => {
-        if (this.isPlayable(r, c)) initialKeys.add(posKey(r, c));
+      const addCell = (r, c, protectHigh = false) => {
+        if (!this.isPlayable(r, c)) return;
+        if (protectHigh) {
+          const cand = board[r][c];
+          if (cand && cand.value >= 4 && cand.special === SPECIAL.NONE) return;
+        }
+        initialKeys.add(posKey(r, c));
       };
 
       if (isPrismA && isPrismB) {
@@ -518,18 +526,18 @@
         explicitActivations += 2;
 
         if (isLineA && isLineB) {
-          // Cross clear at b
+          // Cross clear at b (protects 16+ tiles)
           explicitSpecialList.push(
             { row: b.row, col: b.col, special: SPECIAL.ROW, value: tileA.value },
             { row: b.row, col: b.col, special: SPECIAL.COLUMN, value: tileB.value }
           );
-          for (let c = 0; c < COLS; c++) addCell(b.row, c);
-          for (let r = 0; r < ROWS; r++) addCell(r, b.col);
+          for (let c = 0; c < COLS; c++) addCell(b.row, c, true);
+          for (let r = 0; r < ROWS; r++) addCell(r, b.col, true);
         } else if (
           (isLineA && spB === SPECIAL.BLAST) ||
           (spA === SPECIAL.BLAST && isLineB)
         ) {
-          // 3 rows and 3 columns centered on b
+          // 3 rows and 3 columns centered on b (protects 16+ tiles)
           for (let d = -1; d <= 1; d++) {
             if (inBounds(b.row + d, b.col)) {
               explicitSpecialList.push({ row: b.row + d, col: b.col, special: SPECIAL.ROW, value: tileA.value });
@@ -540,17 +548,17 @@
           }
           explicitSpecialList.push({ row: b.row, col: b.col, special: SPECIAL.BLAST, value: tileB.value });
           for (let dr = -1; dr <= 1; dr++) {
-            for (let c = 0; c < COLS; c++) addCell(b.row + dr, c);
+            for (let c = 0; c < COLS; c++) addCell(b.row + dr, c, true);
           }
           for (let dc = -1; dc <= 1; dc++) {
-            for (let r = 0; r < ROWS; r++) addCell(r, b.col + dc);
+            for (let r = 0; r < ROWS; r++) addCell(r, b.col + dc, true);
           }
         } else if (spA === SPECIAL.BLAST && spB === SPECIAL.BLAST) {
-          // 5x5 blast centered on b
+          // 5x5 blast centered on b (protects 16+ tiles)
           explicitSpecialList.push({ row: b.row, col: b.col, special: SPECIAL.BLAST, value: tileB.value });
           for (let dr = -2; dr <= 2; dr++) {
             for (let dc = -2; dc <= 2; dc++) {
-              addCell(b.row + dr, b.col + dc);
+              addCell(b.row + dr, b.col + dc, true);
             }
           }
         }
@@ -708,11 +716,14 @@
         }
       }
 
-      // Expand power bursts from forged 16 / 32 / 64+ tiles
+      // Expand power bursts from forged 16 / 32 / 64+ tiles (only clears small 2/4/8 clutter, protects 16+!)
       if (powerBursts.length > 0) {
         const powerSeeds = new Set(expanded.clearedKeys);
         const addPowerCell = (r, c) => {
-          if (this.isPlayable(r, c)) powerSeeds.add(posKey(r, c));
+          if (!this.isPlayable(r, c)) return;
+          const cand = board[r][c];
+          if (cand && cand.value >= 4 && cand.special === SPECIAL.NONE) return;
+          powerSeeds.add(posKey(r, c));
         };
         for (const pb of powerBursts) {
           if (pb.kind === 'plus') {

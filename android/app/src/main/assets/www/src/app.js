@@ -1354,7 +1354,7 @@
       this.state.level = level;
       this.state.activeBooster = null;
       this.engine.setMask(level.shape || null);
-      this.engine.setOperatorChance(level.id === 0 ? 0.03 : level.id >= 4 ? 0.035 : 0);
+      this.engine.setOperatorChance(0);
       this.sound.startMusic(level.id);
       this._initIceGrid(level);
       this._buildBoardBackground(level.shape || null);
