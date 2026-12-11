@@ -563,12 +563,26 @@
 
       let valueSum = 0;
       const clearedPositions = [];
+      const forgedValueCounts = {};
       for (const key of expanded.clearedKeys) {
         const pos = parseKey(key);
         clearedPositions.push(pos);
         const t = board[pos.row][pos.col];
         if (t) {
           valueSum += t.value > 0 ? t.value : 5;
+          if (t.value > 0) {
+            forgedValueCounts[t.value] = (forgedValueCounts[t.value] || 0) + 1;
+          }
+        }
+      }
+
+      // Swapping Prism with a numbered tile also credits one upgraded (V + 1) tile
+      if ((isPrismA && !isPrismB) || (!isPrismA && isPrismB)) {
+        const otherTile = isPrismA ? tileB : tileA;
+        if (otherTile && otherTile.value > 0) {
+          const upgradedVal = otherTile.value + 1;
+          forgedValueCounts[upgradedVal] =
+            (forgedValueCounts[upgradedVal] || 0) + 1;
         }
       }
 
@@ -580,7 +594,7 @@
         clearedKeys: expanded.clearedKeys,
         spawnedUpgrades: [],
         pointsEarned,
-        forgedValueCounts: {},
+        forgedValueCounts,
         specialActivations: totalSpecialActivations,
         activatedSpecialList,
         prismOrigin,
@@ -663,6 +677,12 @@
             primeForged.push(newValue);
           }
         } else {
+          // 5-in-a-row Prism still credits forging (g.value + 1) toward tile goals
+          const prismCreditVal = g.value + (hasPlus2 ? 2 : 1);
+          if (prismCreditVal > 0) {
+            forgedValueCounts[prismCreditVal] =
+              (forgedValueCounts[prismCreditVal] || 0) + 1;
+          }
           upgradeBonus += 100;
         }
       }
@@ -679,6 +699,10 @@
           baseSum += t.value > 0 ? t.value : 5;
           if (t.op === OPERATOR.MUL2) {
             mul2Triggered += 1;
+          }
+          // Tiles blasted by chained ROW/COLUMN/BLAST specials also count toward tile goals
+          if (!initialKeys.has(key) && t.value > 0) {
+            forgedValueCounts[t.value] = (forgedValueCounts[t.value] || 0) + 1;
           }
         }
         // Anchor cells are replaced by upgraded tiles so they aren't left empty

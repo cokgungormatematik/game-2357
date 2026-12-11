@@ -170,6 +170,8 @@ test('5-in-a-row spawns PRISM special (value 0)', () => {
   assert.equal(step.spawnedUpgrades.length, 1);
   assert.equal(step.spawnedUpgrades[0].special, SPECIAL.PRISM);
   assert.equal(step.spawnedUpgrades[0].value, 0);
+  // 5-in-a-row of 4s still credits forging a 5 toward tile goals
+  assert.equal(step.forgedValueCounts[5], 1);
 });
 
 test('special swaps and chained BFS activations clear expected cells without infinite loops', () => {
