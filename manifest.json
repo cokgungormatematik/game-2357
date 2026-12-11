@@ -1,8 +1,8 @@
 {
   "id": "/2357-game/",
-  "name": "2357 Katla — Çarpım Bulmacası",
+  "name": "2357 Katla — Sayı Bulmacası",
   "short_name": "2357 Katla",
-  "description": "1'den 12'ye çarpım tablosu, 60 bölümlü ve çevrimdışı sayısal eşleştirme bulmaca oyunu.",
+  "description": "60 bölümlü, 12 dünyalı, çevrimdışı sayısal eşleştirme ve katlama bulmaca oyunu.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./index.html",
