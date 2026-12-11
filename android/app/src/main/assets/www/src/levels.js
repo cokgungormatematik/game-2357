@@ -10,7 +10,9 @@
   const WORLD_BASES = [2, 3, 5, 7];
 
   function getLevelBase(level) {
-    if (!level || !level.worldId) return 2;
+    if (!level) return 2;
+    if (level.base && WORLD_BASES.includes(level.base)) return level.base;
+    if (!level.worldId) return 2;
     return WORLD_BASES[(level.worldId - 1) % WORLD_BASES.length];
   }
 

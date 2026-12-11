@@ -579,6 +579,11 @@
         starChestLabel: document.getElementById('star-chest-label'),
         starChestFill: document.getElementById('star-chest-fill'),
         btnClaimChest: document.getElementById('btn-claim-chest'),
+        dailyRewardBar: document.getElementById('daily-reward-bar'),
+        dailyRewardTitle: document.getElementById('daily-reward-title'),
+        dailyRewardDesc: document.getElementById('daily-reward-desc'),
+        btnClaimDaily: document.getElementById('btn-claim-daily'),
+        endlessBases: document.getElementById('endless-bases'),
         homeEndlessBest: document.getElementById('home-endless-best'),
         homeEndlessMaxTile: document.getElementById('home-endless-max-tile'),
         btnPlayEndless: document.getElementById('btn-play-endless'),
@@ -838,8 +843,34 @@
       });
 
       this.el.btnPlayEndless.addEventListener('click', () => {
-        this.startLevel(ENDLESS_LEVEL);
+        const base = this.progress.endlessBase || 2;
+        this.startLevel({ ...ENDLESS_LEVEL, base });
       });
+
+      if (this.el.btnClaimDaily) {
+        this.el.btnClaimDaily.addEventListener('click', () => {
+          const res = this.store.claimDailyReward();
+          if (res.ok) {
+            this.progress = res.progress;
+            this.sound.playRefill();
+            this._vibrate([16, 28, 22]);
+            this.renderHome();
+          }
+        });
+      }
+
+      if (this.el.endlessBases) {
+        this.el.endlessBases.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-base]');
+          if (!btn) return;
+          const base = Number(btn.dataset.base);
+          if (![2, 3, 5, 7].includes(base)) return;
+          this.progress = this.store.setEndlessBase(base);
+          this.sound.playSelect();
+          this._vibrate(8);
+          this._renderEndlessBases();
+        });
+      }
 
       this.el.btnHowToHome.addEventListener('click', () => {
         this._openDialog(this.el.dialogHowTo);
@@ -857,6 +888,7 @@
         if (res.ok) {
           this.progress = res.progress;
           this.sound.playWin();
+        this._vibrate([18, 35, 18, 35, 42]);
           this.renderHome();
         }
       });
@@ -1305,8 +1337,62 @@
       this.el.sagaMap.appendChild(frag);
       this.el.homeTotalStars.textContent = `★ ${totalStars} / ${CAMPAIGN_LEVELS.length * 3}`;
       this._renderStarChest(totalStars);
+      this._renderDailyReward();
+      this._renderEndlessBases();
       this.el.homeEndlessBest.textContent = String(this.progress.endlessHighScore);
-      this.el.homeEndlessMaxTile.textContent = this._fmtTile(this.progress.endlessMaxTile, ENDLESS_LEVEL);
+      const endlessLvl = { ...ENDLESS_LEVEL, base: this.progress.endlessBase || 2 };
+      this.el.homeEndlessMaxTile.textContent = this._fmtTile(this.progress.endlessMaxTile, endlessLvl);
+    }
+
+    _vibrate(pattern) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (_) {}
+    }
+
+    _renderDailyReward() {
+      if (!this.el.dailyRewardBar) return;
+      const status = this.store.getDailyRewardStatus();
+      const names = { hammer: 'Çekiç', plusOne: 'Yükselt', shuffle: 'Karıştır' };
+      const rewardName = names[status.nextRewardType] || 'Joker';
+      this.el.dailyRewardBar.classList.toggle('daily-reward-bar--claimed', !status.canClaim);
+      if (status.canClaim) {
+        this.el.dailyRewardTitle.textContent = `Günlük Hediye: +1 ${rewardName}!`;
+        this.el.dailyRewardDesc.textContent =
+          status.streak > 0
+            ? `${status.streak} günlük seri! Bugünkü hediyeni al.`
+            : 'Her gün giriş yap, ücretsiz +1 joker kazan.';
+        this.el.btnClaimDaily.disabled = false;
+        this.el.btnClaimDaily.textContent = 'Hediyeyi Al';
+      } else {
+        this.el.dailyRewardTitle.textContent = `Bugünkü Hediye Alındı ✓`;
+        this.el.dailyRewardDesc.textContent = `${status.streak} günlük seri devam ediyor — yarın tekrar gel!`;
+        this.el.btnClaimDaily.disabled = true;
+        this.el.btnClaimDaily.textContent = 'Alındı';
+      }
+    }
+
+    _renderEndlessBases() {
+      if (!this.el.endlessBases) return;
+      const activeBase = this.progress.endlessBase || 2;
+      const buttons = this.el.endlessBases.querySelectorAll('[data-base]');
+      buttons.forEach((btn) => {
+        btn.classList.toggle('base-pill--active', Number(btn.dataset.base) === activeBase);
+      });
+      const endlessLvl = { ...ENDLESS_LEVEL, base: activeBase };
+      this.el.homeEndlessMaxTile.textContent = this._fmtTile(this.progress.endlessMaxTile, endlessLvl);
+    }
+
+    _scrollToCurrentLevel() {
+      if (this.progress.unlockedLevel <= 2) return;
+      const currentEl = this.el.sagaMap && this.el.sagaMap.querySelector('.saga-node--current');
+      if (currentEl && typeof currentEl.scrollIntoView === 'function') {
+        requestAnimationFrame(() => {
+          currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
     }
 
     _renderStarChest(totalStars) {
@@ -1340,6 +1426,7 @@
       this.el.gameView.hidden = true;
       this.el.homeView.hidden = false;
       this.renderHome();
+      this._scrollToCurrentLevel();
     }
 
     startLevel(level) {
@@ -1495,7 +1582,7 @@
         this._showBanner(
           type === 'hammer'
             ? '🔨 Kırmak istediğin küpe dokun'
-            : '➕ +1 büyütmek istediğin sayıya dokun',
+            : '⬆️ Bir üst kuvvete çıkarmak istediğin sayıya dokun',
           2400,
           'floating-banner--combo2'
         );
@@ -2110,6 +2197,7 @@
 
       if (!specialStep && initialGroups.length === 0) {
         this.sound.playInvalid();
+        this._vibrate([12, 24, 12]);
         this.state.board = this.engine.swapTiles(this.state.board, a, b);
         const tileA = this.state.board[a.row][a.col];
         const tileB = this.state.board[b.row][b.col];
@@ -2253,6 +2341,7 @@
           pendingStep.powerBursts && pendingStep.powerBursts.length > 0;
         if (pendingStep.specialActivations > 0 || hasPowerBursts) {
           this.sound.playSpecial();
+          this._vibrate([18, 26, 28]);
           this._shakeBoard(
             pendingStep.specialActivations >= 2 ||
               (hasPowerBursts && pendingStep.powerBursts.some((p) => p.tier >= 5))
@@ -2271,6 +2360,7 @@
           }
         } else {
           this.sound.playMatch(comboStep);
+          this._vibrate(comboStep >= 2 ? 16 : 10);
           if (comboStep >= 3) {
             this._shakeBoard('sm');
           }
@@ -2546,6 +2636,7 @@
         this.progress = this.store.recordLevelWin(lvl.id, stars);
         this._renderBoostersUI();
         this.sound.playWin();
+        this._vibrate([18, 35, 18, 35, 42]);
 
         const gotBonusBooster = prevStars < 3 && stars === 3;
         this.el.winStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
@@ -2577,7 +2668,7 @@
           : !tileGoalMet
             ? `Hedef ${lvl.targetTileCount}× ${this._fmtTile(lvl.targetTileValue, lvl)} üretmekti!`
             : !tileGoal2Met
-              ? `Hedef ${lvl.targetTile2Count}× ${lvl.targetTile2Value} üretmekti!`
+              ? `Hedef ${lvl.targetTile2Count}× ${this._fmtTile(lvl.targetTile2Value, lvl)} üretmekti!`
               : `Hamlen bitti, tekrar dene!`;
         this.el.btnLoseRetry.textContent =
           this.progress.lives > 0 ? 'Tekrar Dene' : 'Can Doldur';

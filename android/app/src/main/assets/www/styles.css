@@ -704,6 +704,112 @@ button:focus-visible {
   font-size: 0.74rem;
 }
 
+.daily-reward-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.13) 0%, rgba(79, 110, 247, 0.12) 100%);
+  border: 1.5px solid rgba(16, 185, 129, 0.32);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.08);
+}
+
+.daily-reward-bar--claimed {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.daily-reward-bar__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.daily-reward-bar__badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #10B981, #059669);
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+}
+
+.daily-reward-bar--claimed .daily-reward-bar__badge {
+  background: var(--surface-muted);
+  box-shadow: none;
+}
+
+.daily-reward-bar__title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.daily-reward-bar__desc {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.daily-reward-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #10B981, #059669);
+  box-shadow: 0 3px 0 #047857;
+  transition: transform 110ms ease, opacity 140ms ease;
+}
+
+.daily-reward-btn:not(:disabled):active {
+  transform: translateY(2px);
+}
+
+.daily-reward-btn:disabled {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.endless-bases {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.base-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border: 1.5px solid transparent;
+  transition: transform 110ms ease, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.base-pill:active {
+  transform: scale(0.94);
+}
+
+.base-pill--active {
+  background: rgba(79, 110, 247, 0.14);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .endless-card {
   display: flex;
   align-items: center;

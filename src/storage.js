@@ -33,7 +33,18 @@
       lastLifeLostAt: null,
       boosters: createDefaultBoosters(),
       claimedChests: [],
+      lastDailyClaimDate: null,
+      dailyStreak: 0,
+      endlessBase: 2,
     };
+  }
+
+  function formatLocalDate(ms = Date.now()) {
+    const d = new Date(ms);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
   function createMemoryAdapter() {
@@ -116,6 +127,17 @@
           claimedChests: Array.isArray(parsed.claimedChests)
             ? parsed.claimedChests.filter((n) => typeof n === 'number')
             : [],
+          lastDailyClaimDate:
+            typeof parsed.lastDailyClaimDate === 'string'
+              ? parsed.lastDailyClaimDate
+              : null,
+          dailyStreak:
+            typeof parsed.dailyStreak === 'number'
+              ? Math.max(0, Math.floor(parsed.dailyStreak))
+              : 0,
+          endlessBase: [2, 3, 5, 7].includes(parsed.endlessBase)
+            ? parsed.endlessBase
+            : 2,
         };
       } catch (_) {
         return defaults;
@@ -266,6 +288,48 @@
         current.boosters[rewardType] += 1;
       }
 
+      return this.save(current);
+    }
+
+    getDailyRewardStatus(now = Date.now()) {
+      const current = this.load();
+      const today = formatLocalDate(now);
+      const canClaim = current.lastDailyClaimDate !== today;
+      const types = ['hammer', 'plusOne', 'shuffle'];
+      const nextStreak = canClaim ? (current.dailyStreak || 0) + 1 : current.dailyStreak || 1;
+      const nextRewardType = types[(nextStreak - 1) % types.length];
+      return {
+        canClaim,
+        streak: current.dailyStreak || 0,
+        nextRewardType,
+      };
+    }
+
+    claimDailyReward(now = Date.now()) {
+      const current = this.load();
+      const today = formatLocalDate(now);
+      if (current.lastDailyClaimDate === today) {
+        return { ok: false, progress: current };
+      }
+      const yesterday = formatLocalDate(now - 24 * 60 * 60 * 1000);
+      const nextStreak =
+        current.lastDailyClaimDate === yesterday ? (current.dailyStreak || 0) + 1 : 1;
+      const types = ['hammer', 'plusOne', 'shuffle'];
+      const rewardType = types[(nextStreak - 1) % types.length];
+      current.lastDailyClaimDate = today;
+      current.dailyStreak = nextStreak;
+      current.boosters[rewardType] = (current.boosters[rewardType] || 0) + 1;
+      return {
+        ok: true,
+        streak: nextStreak,
+        rewardType,
+        progress: this.save(current),
+      };
+    }
+
+    setEndlessBase(base) {
+      const current = this.load();
+      current.endlessBase = [2, 3, 5, 7].includes(base) ? base : 2;
       return this.save(current);
     }
 
