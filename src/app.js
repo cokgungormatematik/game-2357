@@ -2264,8 +2264,8 @@
               const c = TILE_PALETTE[Math.min(12, pb.tier)] || '#8B5CF6';
               this.fx.burstRing(pb.row, pb.col, c, pb.tier >= 6 ? 2.4 : pb.tier === 5 ? 1.9 : 1.4);
               if (pb.kind === 'crossline') {
-                this.fx.burstBeam('row', pb.row, c);
-                this.fx.burstBeam('col', pb.col, c);
+                this.fx.burstLineBeam(pb.row, pb.col, 'row', c);
+                this.fx.burstLineBeam(pb.row, pb.col, 'column', c);
               }
             }
           }
