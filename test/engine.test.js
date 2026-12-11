@@ -422,10 +422,15 @@ test('math operator tiles (x2, +2), Prime bonus, and level equations work accura
   assert.equal(stepPlus2.plus2Triggered, 1);
   assert.equal(stepPlus2.spawnedUpgrades[0].value, 6);
 
-  // Every campaign level 1..60 has a valid solvable equation
+  // Every campaign level 1..60 has a valid solvable equation whose answer NEVER overlaps HUD targets
   for (const lvl of CAMPAIGN_LEVELS) {
     const eq = getLevelEquation(lvl);
     assert.ok(eq && Array.isArray(eq.needs) && eq.needs.length >= 1, `Level ${lvl.id} equation`);
     assert.ok(eq.rewardScore > 0 && eq.rewardMoves >= 1);
+    assert.ok(eq.hint && eq.hint.length > 0, `Level ${lvl.id} must have a non-spoiler hint`);
+    for (const ans of eq.needs) {
+      assert.notEqual(ans, lvl.targetTileValue, `Level ${lvl.id} equation answer must not match targetTileValue`);
+      assert.notEqual(ans, lvl.targetTile2Value, `Level ${lvl.id} equation answer must not match targetTile2Value`);
+    }
   }
 });

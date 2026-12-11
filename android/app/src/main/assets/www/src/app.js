@@ -601,8 +601,10 @@
         hudGoalTile2Badge: document.getElementById('hud-goal-tile2-badge'),
         hudIceCount: document.getElementById('hud-ice-count'),
         equationBar: document.getElementById('equation-bar'),
+        equationTag: document.getElementById('equation-tag'),
         equationExpr: document.getElementById('equation-expr'),
         equationReward: document.getElementById('equation-reward'),
+        btnEquationHint: document.getElementById('btn-equation-hint'),
 
         btnBoosterHammer: document.getElementById('btn-booster-hammer'),
         btnBoosterPlus: document.getElementById('btn-booster-plus'),
@@ -896,6 +898,15 @@
         this._forfeitCampaignAttemptIfStarted();
         this.goHome();
       });
+
+      if (this.el.btnEquationHint) {
+        this.el.btnEquationHint.addEventListener('click', () => {
+          const eq = this.state.equation;
+          if (!eq || eq.solved || !eq.hint) return;
+          this.sound.playSelect();
+          this._showBanner(`💡 ${eq.hint}`, 2400, 'floating-banner--combo2');
+        });
+      }
 
       this.el.btnHint.addEventListener('click', () => this.showHint());
 
@@ -1417,10 +1428,16 @@
           }
         }
       }
+      if (this.el.equationTag) {
+        this.el.equationTag.textContent = eq.solved ? '🔓 AÇILDI' : '🔒 BONUS';
+      }
+      if (this.el.btnEquationHint) {
+        this.el.btnEquationHint.hidden = Boolean(eq.solved);
+      }
       if (this.el.equationReward) {
         this.el.equationReward.textContent = eq.solved
           ? '✓ ÇÖZÜLDÜ'
-          : `+${eq.rewardScore} · +${eq.rewardMoves} Hamle`;
+          : `+${eq.rewardScore} · +${eq.rewardMoves}H`;
       }
     }
 
