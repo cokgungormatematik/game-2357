@@ -1652,12 +1652,16 @@
 
     _renderHud(instantScore = false, goalUpdated = false) {
       const lvl = this.state.level;
+      const movesCard = this.el.hudMoves && this.el.hudMoves.parentElement;
       if (this.state.movesLeft === null) {
         this.el.hudMoves.textContent = '∞';
         this.el.hudMoves.classList.remove('hud-card__value--low');
+        if (movesCard) movesCard.classList.remove('hud-card--moves-low');
       } else {
+        const isLow = this.state.movesLeft <= 4;
         this.el.hudMoves.textContent = String(this.state.movesLeft);
-        this.el.hudMoves.classList.toggle('hud-card__value--low', this.state.movesLeft <= 4);
+        this.el.hudMoves.classList.toggle('hud-card__value--low', isLow);
+        if (movesCard) movesCard.classList.toggle('hud-card--moves-low', isLow);
       }
 
       if (instantScore) {
