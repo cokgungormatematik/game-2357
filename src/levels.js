@@ -1460,6 +1460,12 @@
     },
   ];
 
+  // Calibrate level pass scores for the 8x8 (64-cell) board + automatic Power Bursts
+  for (const lvl of CAMPAIGN_LEVELS) {
+    const calibrated = 2500 + lvl.id * 1150 + Math.pow(lvl.id, 1.35) * 110;
+    lvl.targetScore = Math.round(calibrated / 100) * 100;
+  }
+
   const ENDLESS_LEVEL = {
     id: 0,
     worldId: 0,
