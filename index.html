@@ -16,12 +16,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="styles.css?v=25" />
-  <script defer src="src/levels.js?v=25"></script>
-  <script defer src="src/engine.js?v=25"></script>
-  <script defer src="src/storage.js?v=25"></script>
-  <script defer src="src/audio.js?v=25"></script>
-  <script defer src="src/app.js?v=25"></script>
+  <link rel="stylesheet" href="styles.css?v=26" />
+  <script defer src="src/levels.js?v=26"></script>
+  <script defer src="src/engine.js?v=26"></script>
+  <script defer src="src/storage.js?v=26"></script>
+  <script defer src="src/audio.js?v=26"></script>
+  <script defer src="src/app.js?v=26"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -321,69 +321,45 @@
         <div class="howto-row">
           <span class="howto-badge howto-badge--merge">+1</span>
           <div>
-            <strong>Kaydır, Eşleştir ve Yükselt</strong>
-            <p>Komşu iki taşı kaydırarak veya dokunarak yer değiştir. Aynı 3 sayı yan yana ya da alt alta gelince patlar ve bir üst sayıya dönüşür.</p>
+            <strong>3 Aynı Sayı = Büyür</strong>
+            <p>Yan yana veya alt alta 3 aynı sayıyı getir. Birleşip bir üst sayıya dönüşür (<b>2 → 3 → 4</b>).</p>
           </div>
         </div>
         <div class="howto-row">
           <span class="howto-badge howto-badge--square">2×2</span>
           <div>
-            <strong>2×2 Kare Eşleşme (+80 Bonus)</strong>
-            <p>Aynı 4 sayı 2×2 kare oluşturduğunda bir üst sayıya dönüşür ve ekstra <b>+80 Kare Bonusu</b> kazandırır.</p>
-          </div>
-        </div>
-        <div class="howto-row">
-          <span class="howto-badge howto-badge--line">↔</span>
-          <div>
-            <strong>4'lü Eşleşme → Hat Taşı</strong>
-            <p>4 aynı sayıyı hizaladığında satır veya sütun temizleyen özel güç taşı üretirsin.</p>
-          </div>
-        </div>
-        <div class="howto-row">
-          <span class="howto-badge howto-badge--blast">❖</span>
-          <div>
-            <strong>L veya T Şekli → 3×3 Patlama</strong>
-            <p>Kesişen yatay ve dikey eşleşmeler çevresindeki 3×3 alanı patlatan bomba taşı üretir.</p>
+            <strong>2×2 Kare = +80 Puan</strong>
+            <p>Aynı 4 sayıyı kare şeklinde eşleştir; hem sayı büyür hem ekstra <b>+80 puan</b> gelir.</p>
           </div>
         </div>
         <div class="howto-row">
           <span class="howto-badge howto-badge--prism">✦</span>
           <div>
-            <strong>5'li Dizi → Prizma Taşı</strong>
-            <p>Prizmayı herhangi bir sayıyla yer değiştir; tahtadaki o sayıdaki tüm taşları temizler!</p>
+            <strong>4'lü ve 5'li Süper Taşlar</strong>
+            <p><b>4'lü sıra</b> tüm satırı/sütunu, <b>L veya T</b> şekli 3×3 alanı, <b>5'li sıra (∞)</b> ise seçtiğin sayının hepsini siler!</p>
           </div>
         </div>
         <div class="howto-row">
-          <span class="howto-badge howto-badge--ice">2357</span>
+          <span class="howto-badge howto-badge--ice">🔒</span>
           <div>
-            <strong>Denklem, Asal Bonus &amp; İşlem Küpleri</strong>
-            <p>Üstteki <strong>Denklem</strong> kutularını ürettiğin sayılarla doldurup <strong>+Puan &amp; +1 Hamle</strong> kazan! <strong>5, 7, 11</strong> asal sayılarını üretince <strong>Asal Bonus</strong>, tahtadaki <strong>×2</strong> küpüyle çift puan, <strong>+2</strong> küpüyle +2 sayı sıçraması kazanırsın.</p>
+            <strong>Gizli Denklem Bonusu</strong>
+            <p>Üstteki <b>?</b> yerine gelecek sayıyı bulup tahtada üret → <b>ekstra puan + 1 hamle</b> kazan! Takılırsan <b>💡</b> ile ipucu al.</p>
           </div>
         </div>
         <div class="howto-row">
           <span class="howto-badge howto-badge--booster">🔨</span>
           <div>
-            <strong>Güçlendiriciler &amp; Yıldız Sandığı</strong>
-            <p><b>Çekiç</b> tek küpü kırar, <b>+1 Büyüt</b> sayıyı yükseltir, <b>Karıştır</b> tahtayı yeniler (hamle harcamaz). 3 yıldızlarda ve her 15 yıldız sandığında yeni güç kazanırsın!</p>
-          </div>
-        </div>
-        <div class="howto-row">
-          <span class="howto-badge howto-badge--heart">♥</span>
-          <div>
-            <strong>Can Hakkı (5 ♥)</strong>
-            <p>Bölümü kazanırsan can kaybetmezsin. Hamlen biterse 1 can eksilir; her 30 dakikada 1 can otomatik yenilenir.</p>
+            <strong>Jokerler &amp; Can Hakkı (♥)</strong>
+            <p>Alttaki <b>Çekiç</b>, <b>+1</b> ve <b>Karıştır</b> hamle harcamaz. Hamlen biterse 1 can gider; her 30 dk'da 1 can dolar.</p>
           </div>
         </div>
       </div>
       <div class="scoring-box">
-        <h4 class="scoring-box__title">Puanlama Nasıl Hesaplanır?</h4>
+        <h4 class="scoring-box__title">Kısa İpuçları</h4>
         <ul class="scoring-box__list">
-          <li><span>Temel Eşleşme</span><strong>Sayıların Toplamı × 10 × Kombo</strong></li>
-          <li><span>2×2 Kare Bonusu</span><strong>+80 Puan</strong></li>
-          <li><span>Sayı Yükseltme</span><strong>+25 × Yeni Sayı</strong></li>
-          <li><span>Prizma Üretimi</span><strong>+100 Puan</strong></li>
-          <li><span>Özel Güç Patlatma</span><strong>+50 + Taşlar × 10</strong></li>
-          <li><span>Kalan Hamle Bonusu</span><strong>Hamle Başına +150</strong></li>
+          <li><span>Asal Sayı (5, 7, 11)</span><strong>+%35 Bonus Puan</strong></li>
+          <li><span>×2 ve +2 Taşları</span><strong>Çift Puan / +2 Büyüme</strong></li>
+          <li><span>Artan Her Hamle</span><strong>+150 Puan</strong></li>
         </ul>
       </div>
       <button class="primary-btn modal__cta" type="button" data-close-dialog="dialog-how-to">Anladım</button>

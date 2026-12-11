@@ -37,6 +37,14 @@
     'ZİRVEDESİN!',
     'MUHTEŞEMSİN!',
   ];
+  const PRAISE_EQUATION = [
+    'MUHTEŞEM!',
+    'HARİKASIN!',
+    'ZEKA KÜPÜ!',
+    'SÜPERSİN!',
+    'EFSANESİN!',
+    'BRAVO!',
+  ];
   function pickPraise(list, seed) {
     return list[Math.abs(seed) % list.length];
   }
@@ -1052,7 +1060,7 @@
           'Tüm canların dolu! Bölümlere hemen devam edebilirsin.';
         this.el.btnRefillLives.hidden = true;
       } else {
-        this.el.livesModalDesc.textContent = `Yeni cana kalan süre: ${formatDuration(msLeft)} (her 3 dk'da +1 ♥)`;
+        this.el.livesModalDesc.textContent = `Yeni cana kalan süre: ${formatDuration(msLeft)} (her 30 dk'da +1 ♥)`;
         this.el.btnRefillLives.hidden = false;
       }
     }
@@ -1343,7 +1351,7 @@
       this.state.activeBooster = null;
       this.engine.setMask(level.shape || null);
       this.engine.setOperatorChance(level.id === 0 ? 0.03 : level.id >= 4 ? 0.035 : 0);
-      this.sound.startMusic();
+      this.sound.startMusic(level.id);
       this._initIceGrid(level);
       this._buildBoardBackground(level.shape || null);
       const eq = getLevelEquation ? getLevelEquation(level) : null;
@@ -2316,11 +2324,15 @@
           this._renderEquationBar();
         }
         if (eqJustSolved) {
-          this.fx.burstConfetti(56);
+          this.fx.burstConfetti(48);
           this.sound.playBonusTick(2);
+          const eqPraise = pickPraise(
+            PRAISE_EQUATION,
+            this.state.level.id + this.state.movesMade
+          );
           this._showBanner(
-            `ZEKANA HAYRANIM! +${eq.rewardScore} · +${eq.rewardMoves} HAMLE`,
-            1550,
+            `🔓 ${eqPraise} +${eq.rewardScore} · +${eq.rewardMoves} HAMLE`,
+            1750,
             'floating-banner--combo4'
           );
         }
@@ -2338,7 +2350,7 @@
           if (topUpgrade.value >= 2) {
             this.sound.playUpgrade(topUpgrade.value);
           }
-          if (comboStep === 1 && topUpgrade.special !== SPECIAL.NONE) {
+          if (comboStep === 1 && !eqJustSolved && topUpgrade.special !== SPECIAL.NONE) {
             const label =
               topUpgrade.special === SPECIAL.PRISM
                 ? 'Prizma Taşı!'

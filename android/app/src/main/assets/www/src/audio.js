@@ -20,6 +20,124 @@
     1318.51,// E6
   ];
 
+  // 6 distinct lightweight ambient melodies rotating per level
+  const MUSIC_TRACKS = [
+    {
+      // 0: Güneşli Kalimba (C Major)
+      tempoMs: 740,
+      padWave: 'sine',
+      leadWave: 'triangle',
+      chords: [
+        [261.63, 329.63, 392.0],
+        [220.0, 261.63, 329.63],
+        [174.61, 220.0, 261.63],
+        [196.0, 246.94, 293.66],
+      ],
+      melody: [
+        523.25, 659.25, 783.99, 659.25,
+        587.33, 659.25, 880.0, 783.99,
+        659.25, 523.25, 587.33, 659.25,
+        783.99, 659.25, 587.33, 523.25,
+      ],
+      pattern: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1],
+    },
+    {
+      // 1: Orman Esintisi (G Major Pentatonic)
+      tempoMs: 680,
+      padWave: 'sine',
+      leadWave: 'sine',
+      chords: [
+        [196.0, 246.94, 293.66],
+        [164.81, 196.0, 246.94],
+        [261.63, 329.63, 392.0],
+        [293.66, 369.99, 440.0],
+      ],
+      melody: [
+        783.99, 659.25, 587.33, 659.25,
+        783.99, 880.0, 783.99, 587.33,
+        659.25, 783.99, 659.25, 587.33,
+        587.33, 659.25, 783.99, 880.0,
+      ],
+      pattern: [1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0],
+    },
+    {
+      // 2: Gece Yıldızları (D Dorian / Dreamy)
+      tempoMs: 760,
+      padWave: 'triangle',
+      leadWave: 'sine',
+      chords: [
+        [293.66, 349.23, 440.0],
+        [233.08, 293.66, 349.23],
+        [174.61, 220.0, 261.63],
+        [261.63, 329.63, 392.0],
+      ],
+      melody: [
+        587.33, 659.25, 698.46, 587.33,
+        523.25, 587.33, 698.46, 659.25,
+        523.25, 440.0, 523.25, 587.33,
+        659.25, 587.33, 523.25, 440.0,
+      ],
+      pattern: [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
+    },
+    {
+      // 3: Deniz Dalgaları (F Lydian)
+      tempoMs: 710,
+      padWave: 'sine',
+      leadWave: 'triangle',
+      chords: [
+        [174.61, 220.0, 261.63],
+        [196.0, 246.94, 293.66],
+        [164.81, 196.0, 246.94],
+        [220.0, 261.63, 329.63],
+      ],
+      melody: [
+        698.46, 783.99, 880.0, 783.99,
+        659.25, 783.99, 987.77, 880.0,
+        783.99, 659.25, 587.33, 659.25,
+        523.25, 659.25, 783.99, 659.25,
+      ],
+      pattern: [1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0],
+    },
+    {
+      // 4: Bahar Neşesi (A Major)
+      tempoMs: 650,
+      padWave: 'sine',
+      leadWave: 'triangle',
+      chords: [
+        [220.0, 277.18, 329.63],
+        [185.0, 220.0, 277.18],
+        [293.66, 369.99, 440.0],
+        [329.63, 415.3, 493.88],
+      ],
+      melody: [
+        880.0, 739.99, 659.25, 739.99,
+        880.0, 987.77, 880.0, 739.99,
+        587.33, 659.25, 739.99, 880.0,
+        659.25, 739.99, 830.61, 659.25,
+      ],
+      pattern: [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
+    },
+    {
+      // 5: Kristal Rüzgar (E Minor Pentatonic)
+      tempoMs: 720,
+      padWave: 'triangle',
+      leadWave: 'sine',
+      chords: [
+        [164.81, 196.0, 246.94],
+        [261.63, 329.63, 392.0],
+        [196.0, 246.94, 293.66],
+        [293.66, 369.99, 440.0],
+      ],
+      melody: [
+        659.25, 783.99, 987.77, 783.99,
+        659.25, 587.33, 659.25, 783.99,
+        987.77, 880.0, 783.99, 659.25,
+        587.33, 659.25, 783.99, 587.33,
+      ],
+      pattern: [1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0],
+    },
+  ];
+
   class SoundEngine {
     constructor(muted = false) {
       this.muted = Boolean(muted);
@@ -30,6 +148,7 @@
       this.musicTimer = null;
       this.musicStep = 0;
       this.musicPlaying = false;
+      this.currentTrack = 0;
     }
 
     setMuted(muted) {
@@ -37,29 +156,33 @@
       if (this.muted) {
         this.stopMusic();
       } else {
-        this.startMusic();
+        this.startMusic(this.currentTrack);
       }
     }
 
-    startMusic() {
-      if (this.muted || this.musicPlaying) return;
+    startMusic(trackIndex = null) {
+      const nextTrack =
+        trackIndex !== null && trackIndex !== undefined
+          ? Math.abs(Math.floor(trackIndex)) % MUSIC_TRACKS.length
+          : this.currentTrack;
+
+      if (this.muted) {
+        this.currentTrack = nextTrack;
+        return;
+      }
+
+      if (this.musicPlaying && this.currentTrack === nextTrack) return;
+      if (this.musicPlaying) {
+        this.stopMusic();
+      }
+
       const ctx = this._ensureContext();
       if (!ctx) return;
-      this.musicPlaying = true;
 
-      // Lightweight 3-note warm pad & kalimba melody (direct bus, zero reverb CPU spike)
-      const CHORDS = [
-        [261.63, 329.63, 392.0], // Cmaj
-        [220.0, 261.63, 329.63], // Am
-        [174.61, 220.0, 261.63], // Fmaj
-        [196.0, 246.94, 293.66], // G
-      ];
-      const MELODY = [
-        523.25, 659.25, 783.99, 659.25,
-        587.33, 659.25, 880.0, 783.99,
-        659.25, 523.25, 587.33, 659.25,
-        783.99, 659.25, 587.33, 523.25,
-      ];
+      this.currentTrack = nextTrack;
+      this.musicStep = 0;
+      this.musicPlaying = true;
+      const track = MUSIC_TRACKS[this.currentTrack];
 
       const playSoftTone = (freq, dur, peak, type, delaySec) => {
         if (!this.ctx || !this.masterBus) return;
@@ -85,21 +208,21 @@
         const beatInBar = step % 4;
 
         if (beatInBar === 0) {
-          const chord = CHORDS[bar];
+          const chord = track.chords[bar];
           chord.forEach((f, idx) => {
-            playSoftTone(f, 2.7, idx === 0 ? 0.024 : 0.015, 'sine', idx * 0.04);
+            playSoftTone(f, 2.55, idx === 0 ? 0.022 : 0.014, track.padWave, idx * 0.04);
           });
         }
 
-        if (beatInBar === 0 || beatInBar === 2 || (beatInBar === 3 && bar % 2 === 1)) {
-          playSoftTone(MELODY[step], 0.58, 0.016, 'triangle', 0);
+        if (track.pattern[step]) {
+          playSoftTone(track.melody[step], 0.54, 0.017, track.leadWave, 0);
         }
 
         this.musicStep += 1;
       };
 
       playBeat();
-      this.musicTimer = setInterval(playBeat, 760);
+      this.musicTimer = setInterval(playBeat, track.tempoMs);
     }
 
     stopMusic() {
