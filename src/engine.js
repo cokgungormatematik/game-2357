@@ -11,9 +11,9 @@
   const COLS = 8;
   const SQUARE_BONUS = 80;
 
-  function displayTileValue(tier) {
+  function displayTileValue(tier, base = 2) {
     if (!tier || tier <= 0) return 0;
-    return Math.pow(2, tier);
+    return tier * (base || 2);
   }
 
   const SPECIAL = Object.freeze({
@@ -55,6 +55,11 @@
       this.nextId = 1;
       this.mask = null;
       this.operatorChance = 0;
+      this.base = 2;
+    }
+
+    setBase(base) {
+      this.base = Number(base) > 0 ? Number(base) : 2;
     }
 
     setOperatorChance(chance) {
@@ -700,7 +705,7 @@
               row: g.anchor.row,
               col: g.anchor.col,
               tier: newValue,
-              displayValue: displayTileValue(newValue),
+              displayValue: displayTileValue(newValue, this.base),
               kind,
             });
             upgradeBonus += newValue >= 6 ? 140 : newValue === 5 ? 80 : 40;
