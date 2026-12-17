@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#4F6EF7" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="description" content="2357 Katla — 60 bölümlü, 12 dünyalı, çevrimdışı sayısal eşleştirme ve katlama bulmaca oyunu." />
+<title>2357 Katla</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+<link
+rel="icon"
+type="image/svg+xml"
+href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
+/>
+<link rel="stylesheet" href="katla-00d776a9ee3a6b72.css" />
+<script defer src="katla-f5ad5fd9fd90ce02.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+window.addEventListener('load', function () {
+navigator.serviceWorker.register('./sw.js').catch(function () {});
+});
+}
+</script>
+</head>
+<body>
+<div id="app" class="app-shell">
+<section id="home-view" class="view view--active" data-i18n-aria="app.home_aria" aria-label="Ana Ekran">
+<header class="topbar">
+<div class="brand">
+<div class="brand__badge" aria-hidden="true">
+<span class="brand__cube brand__cube--2">2</span>
+<span class="brand__cube brand__cube--3">3</span>
+<span class="brand__cube brand__cube--5">5</span>
+<span class="brand__cube brand__cube--7">7</span>
+</div>
+<div>
+<h1 class="brand__title" data-i18n="app.title">2357 Katla</h1>
+<p class="brand__subtitle" data-i18n="app.subtitle">Eşleştir · Katla · Rekor Kır</p>
+</div>
+</div>
+<div class="topbar__actions">
+<button id="btn-lives-home" class="lives-pill" type="button" data-i18n-title="topbar.lives_title" data-i18n-aria="topbar.lives_title" title="Can Hakkı" aria-label="Can Hakkı">
+<span class="lives-pill__heart" aria-hidden="true">♥</span>
+<strong id="home-lives-count" class="lives-pill__count">5/5</strong>
+<span id="home-lives-timer" class="lives-pill__timer" hidden>30:00</span>
+</button>
+<button id="btn-lang-home" class="icon-btn lang-btn" type="button" data-i18n="app.lang_code" data-i18n-title="app.lang_toggle_title" data-i18n-aria="app.lang_toggle_title" title="Dil Değiştir (TR / EN)" aria-label="Dil Değiştir (TR / EN)">TR</button>
+<button id="btn-how-to-home" class="icon-btn" type="button" data-i18n-title="topbar.howto_title" data-i18n-aria="topbar.howto_title" title="Nasıl Oynanır?" aria-label="Nasıl Oynanır?">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2.2-2.5 4"></path>
+<circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
+</svg>
+</button>
+<button id="btn-a11y-home" class="icon-btn" type="button" data-i18n-title="topbar.a11y_title" data-i18n-aria="topbar.a11y_aria" title="Renk Erişilebilirliği / Desen Vurgusu" aria-label="Renk Erişilebilirliği Modunu Aç/Kapat" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+<button id="btn-sound-home" class="icon-btn" type="button" data-i18n-title="topbar.sound_title" data-i18n-aria="topbar.sound_title" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat"></button>
+<button id="btn-theme-home" class="icon-btn" type="button" data-i18n-title="topbar.theme_title" data-i18n-aria="topbar.theme_title" title="Tema Değiştir" aria-label="Tema Değiştir"></button>
+</div>
+</header>
+<nav class="mode-switcher" role="tablist" data-i18n-aria="modes.aria" aria-label="Oyun Modları">
+<button id="tab-mode-adventure" class="mode-tab mode-tab--active" type="button" role="tab" aria-selected="true" aria-controls="home-panel-adventure">
+<span class="mode-tab__icon" aria-hidden="true">🗺️</span>
+<span data-i18n="modes.adventure">Macera</span>
+<span class="mode-tab__meta" data-i18n="modes.adventure_meta">60 Bölüm</span>
+</button>
+<button id="tab-mode-endless" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="home-panel-endless">
+<span class="mode-tab__icon" aria-hidden="true">∞</span>
+<span data-i18n="modes.endless">Sonsuz Mod</span>
+<span id="tab-endless-badge" class="mode-tab__badge" data-i18n="modes.challenge_badge">Meydan Okuma</span>
+</button>
+</nav>
+<main class="home-content">
+<div id="home-panel-adventure" class="mode-panel" role="tabpanel" aria-labelledby="tab-mode-adventure">
+<article class="card hero-card">
+<div id="world-cover" aria-hidden="true"></div>
+<div class="hero-card__meta">
+<span id="home-world-pill" class="pill-tag pill-tag--world">Asal Sayılar Ormanı</span>
+<span id="home-progress-label" class="muted-text">1 / 60 Açık</span>
+</div>
+<h2 id="home-current-level-title" class="hero-card__title">Bölüm 1 — Orman Kapısı</h2>
+<p id="home-current-level-desc" class="hero-card__desc">14 hamlede 3800 puan ve 2× 5 taşı hedefini tamamla.</p>
+<button id="btn-continue-campaign" class="primary-btn" type="button">
+<span data-i18n="home.continue_btn">Bölüme Devam Et</span>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 12h14"></path>
+<path d="m13 6 6 6-6 6"></path>
+</svg>
+</button>
+</article>
+<button id="practice-open" class="practice-action" type="button"><span lang="tr">Matematik Ustası · Sınıf çalışması</span><span lang="en">Math Master · Classroom practice</span></button>
+<dialog id="practice" aria-labelledby="practice-title">
+<form method="dialog"><button aria-label="Kapat / Close">✕</button></form>
+<h2 id="practice-title"><span lang="tr">Matematik Ustası</span><span lang="en">Math Master</span></h2>
+<div id="practice-body" aria-live="polite"></div>
+</dialog>
+<div class="bar56">
+<button id="open-profile">☆ <span lang="tr">Profil ve rozetler</span><span lang="en">Profile & badges</span></button>
+<button id="open-studio">♫ <span lang="tr">Müzik</span><span lang="en">Music</span></button>
+</div>
+<dialog id="studio" class="box56" aria-labelledby="studio-title"><form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
+<h2 id="studio-title"><span lang="tr">Dünya müzikleri</span><span lang="en">World music</span></h2>
+<label for="music-track"><span lang="tr">Ön dinleme</span><span lang="en">Preview</span></label>
+<select id="music-track"></select>
+<button id="music-preview">▶ / Ⅱ <span lang="tr">Dinle veya durdur</span><span lang="en">Play or stop</span></button>
+<small id="music-status" role="status"></small>
+<label for="music-volume"><span lang="tr">Müzik sesi</span><span lang="en">Music volume</span> <output id="music-percent"></output></label>
+<input type="range" min="0" max="100" id="music-volume">
+<p><span lang="tr">Oyunda müzik dünyaya göre değişir. Yalnızca efektleri duymak için müziği sıfıra indir.</span><span lang="en">Each world has its own music. Set volume to zero to hear only effects.</span></p>
+</dialog>
+<dialog id="profile" class="box56" aria-labelledby="profile-title"><form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
+<h2 id="profile-title"><span lang="tr">Profilim</span><span lang="en">My profile</span></h2>
+<p id="profile-stats"></p><h3 id="profile-total"></h3>
+<p><span lang="tr">Bir tablo seç ve sayı rotasını tamamla. Rozetler bu cihazda saklanır.</span><span lang="en">Pick a table to solve its trail. Badges are saved on this device.</span></p>
+<div id="profile-worlds" class="grid56"></div>
+</dialog>
+<dialog id="trail" class="box56" aria-labelledby="trail-title"><form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
+<h2 id="trail-title"></h2><p id="trail-clue"></p>
+<div id="trail-board" class="grid56"></div>
+<p id="trail-message" role="status"></p>
+<button id="trail-replay" hidden><span lang="tr">Yeniden oyna</span><span lang="en">Play again</span></button>
+</dialog>
+<details class="extras"><summary><span lang="tr">Ödüller ve tahta temaları</span><span lang="en">Rewards and board themes</span></summary>
+<div id="daily-reward-bar" class="daily-reward-bar">
+<div class="daily-reward-bar__info">
+<span class="daily-reward-bar__badge" aria-hidden="true">🎁</span>
+<div>
+<strong id="daily-reward-title" class="daily-reward-bar__title" data-i18n="home.daily_ready_title">Günlük Hediye Hazır!</strong>
+<p id="daily-reward-desc" class="daily-reward-bar__desc" data-i18n="home.daily_ready_desc">Her gün giriş yap, ücretsiz +1 joker kazan.</p>
+</div>
+</div>
+<button id="btn-claim-daily" class="daily-reward-btn" type="button" data-i18n="home.daily_claim_btn">Hediyeyi Al</button>
+</div>
+<section id="cosmetic-bar" class="card cosmetic-card" data-i18n-aria="home.cosmetic_title" aria-label="Kozmetik Tahta Temaları">
+<div class="cosmetic-card__header">
+<div>
+<h3 class="section-title" data-i18n="home.cosmetic_title">🎨 Kozmetik Tahta Temaları</h3>
+<p id="cosmetic-next-hint" class="muted-text" data-i18n="home.cosmetic_hint_default">Her 10 bölümde yeni kozmetik ve araç sandığı açılır.</p>
+</div>
+<span id="cosmetic-count-pill" class="pill-tag pill-tag--world">1 / 7</span>
+</div>
+<div id="cosmetic-list" class="cosmetic-list"></div>
+</section>
+</details>
+<section class="card saga-card" data-i18n-aria="home.saga_title" aria-label="Bölüm Haritası">
+<div class="section-header">
+<div>
+<h3 class="section-title" data-i18n="home.saga_title">Macera Haritası</h3>
+<p class="saga-reward-legend" data-i18n="home.saga_legend">Her 5 bölümde özel ödül · Her 10 bölümde kozmetik &amp; araç</p>
+</div>
+<span id="home-total-stars" class="stars-summary">★ 0 / 180</span>
+</div>
+<div id="star-chest-bar" class="star-chest-bar">
+<div class="star-chest-bar__info">
+<span id="star-chest-label" class="star-chest-bar__label">🎁 Yıldız Sandığı: 0 / 25 ★</span>
+<div class="progress-track">
+<div id="star-chest-fill" class="progress-fill progress-fill--gold" style="width: 0%"></div>
+</div>
+</div>
+<button id="btn-claim-chest" class="chest-btn" type="button" disabled>Sandık</button>
+</div>
+<div id="saga-map" class="saga-map"></div>
+</section>
+</div>
+<div id="home-panel-endless" class="mode-panel" role="tabpanel" aria-labelledby="tab-mode-endless" hidden>
+<article class="card endless-hero-card">
+<div class="hero-card__meta">
+<span class="pill-tag pill-tag--endless" data-i18n="endless.pill">∞ Can Harcamaz · Sınırsız</span>
+<span id="endless-daily-badge" class="pill-tag pill-tag--gold">Bugün: 0</span>
+</div>
+<h2 class="hero-card__title" data-i18n="endless.title">Sonsuz Sayı Avı</h2>
+<p class="hero-card__desc" data-i18n="endless.desc">Hamle sınırı olmadan çarpım tablolarında ustalaş, günlük ve haftalık rekorları kır!</p>
+<div class="endless-stats-grid">
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="endless.stat_daily">Günlük En Yüksek</span>
+<strong id="endless-daily-best" class="endless-stat-box__value">0</strong>
+</div>
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="endless.stat_alltime">Tüm Zamanlar</span>
+<strong id="home-endless-best" class="endless-stat-box__value">0</strong>
+</div>
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="endless.stat_max_tile">En Büyük Taş</span>
+<strong id="home-endless-max-tile" class="endless-stat-box__value">2</strong>
+</div>
+</div>
+<div id="endless-bases" class="endless-bases endless-bases--hero" role="group" data-i18n-aria="endless.bases_aria" aria-label="Sonsuz Mod Çarpım Tablosu Seçimi">
+<button class="base-pill base-pill--active" type="button" data-base="2">×2</button>
+<button class="base-pill" type="button" data-base="3">×3</button>
+<button class="base-pill" type="button" data-base="4">×4</button>
+<button class="base-pill" type="button" data-base="5">×5</button>
+<button class="base-pill" type="button" data-base="6">×6</button>
+<button class="base-pill" type="button" data-base="7">×7</button>
+<button class="base-pill" type="button" data-base="8">×8</button>
+<button class="base-pill" type="button" data-base="9">×9</button>
+<button class="base-pill" type="button" data-base="10">×10</button>
+<button class="base-pill" type="button" data-base="11">×11</button>
+<button class="base-pill" type="button" data-base="12">×12</button>
+<button class="base-pill" type="button" data-base="13">×13</button>
+</div>
+<button id="btn-play-endless" class="primary-btn endless-hero-cta" type="button">
+<span data-i18n="endless.start_btn">Sonsuz Modu Başlat</span>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 12h14"></path>
+<path d="m13 6 6 6-6 6"></path>
+</svg>
+</button>
+</article>
+<article class="card blitz-hero-card">
+<div class="hero-card__meta">
+<span class="pill-tag pill-tag--blitz" data-i18n="blitz.pill">⚡ 60 Saniye · Zamana Karşı</span>
+<span id="blitz-best-badge" class="pill-tag pill-tag--gold">Rekor: 0</span>
+</div>
+<h2 class="hero-card__title" data-i18n="blitz.title">Blitz Modu (60 Saniye)</h2>
+<p class="hero-card__desc" data-i18n="blitz.desc">İlk hamlenle sayaç başlar! Büyük kombolarla +2s kazan, her 5.000 puana +1 Yıldız Sandığı yıldızı topla!</p>
+<div class="endless-stats-grid">
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="blitz.stat_best">Blitz Rekoru</span>
+<strong id="home-blitz-best" class="endless-stat-box__value">0</strong>
+</div>
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="blitz.stat_bonus">Büyük Kombo</span>
+<strong class="endless-stat-box__value" data-i18n="blitz.stat_bonus_val">+2 sn</strong>
+</div>
+<div class="endless-stat-box">
+<span class="endless-stat-box__label" data-i18n="blitz.stat_stars">Sandık Katkısı</span>
+<strong class="endless-stat-box__value" data-i18n="blitz.stat_stars_val">5000p = ★</strong>
+</div>
+</div>
+<button id="btn-play-blitz" class="primary-btn blitz-hero-cta" type="button">
+<span data-i18n="blitz.start_btn">Blitz Modunu Başlat</span>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+</svg>
+</button>
+</article>
+<section id="daily-challenge-card" class="card challenge-card" data-i18n-aria="endless.challenge_title_default" aria-label="Günlük Meydan Okuma">
+<div class="challenge-card__top">
+<div>
+<span id="daily-challenge-date-pill" class="pill-tag pill-tag--accent">🎯 Günlük Meydan Okuma</span>
+<h3 id="daily-challenge-title" class="section-title" data-i18n="endless.challenge_title_default">Günün Özel Görevi</h3>
+</div>
+<span id="daily-challenge-reward-pill" class="pill-tag pill-tag--world">+1 Joker</span>
+</div>
+<p id="daily-challenge-desc" class="muted-text">Bugünün özel tablosunda hedefi tamamla ve ödül kazan.</p>
+<div class="challenge-card__footer">
+<span id="daily-challenge-status" class="challenge-status">Can harcamaz · Günde 1 özel ödül</span>
+<button id="btn-play-daily-challenge" class="daily-reward-btn" type="button" data-i18n="endless.challenge_btn_play">Meydan Oku</button>
+</div>
+</section>
+<section id="weekly-leaderboard-card" class="card leaderboard-card" data-i18n-aria="endless.leaderboard_title" aria-label="Haftalık Liderlik Tablosu">
+<div class="section-header">
+<div>
+<h3 class="section-title" data-i18n="endless.leaderboard_title">🏆 Haftalık Liderlik Tablosu</h3>
+<p id="leaderboard-rank-summary" class="muted-text" data-i18n="endless.leaderboard_empty">Haftalık rekorunla sıralamaya gir!</p>
+</div>
+<span id="leaderboard-week-pill" class="pill-tag pill-tag--world">Bu Hafta</span>
+</div>
+<div class="player-name-row">
+<label for="input-player-name" class="muted-text" data-i18n="endless.player_name_label">Oyuncu adın:</label>
+<input id="input-player-name" class="text-input text-input--sm" type="text" maxlength="16" data-i18n-placeholder="endless.player_name_placeholder" placeholder="Adın (ör. Ali)" />
+<button id="btn-save-player-name" class="secondary-btn btn-compact" type="button" data-i18n="app.save">Kaydet</button>
+</div>
+<ol id="weekly-leaderboard-list" class="leaderboard-list"></ol>
+</section>
+<section id="friends-compare-card" class="card friends-card" data-i18n-aria="endless.friends_title" aria-label="Arkadaşlarla Skor Karşılaştırma">
+<div class="section-header">
+<div>
+<h3 class="section-title" data-i18n="endless.friends_title">🤝 Arkadaşlarla Skor Karşılaştır</h3>
+<p class="muted-text" data-i18n="endless.friends_desc">Skor kodunu paylaş veya arkadaşının kodunu ekleyip yarış!</p>
+</div>
+</div>
+<div class="share-code-box">
+<div class="share-code-box__left">
+<span class="mini-stat__label" data-i18n="endless.share_code_label">Senin Skor Kodun</span>
+<code id="my-share-code" class="share-code-value">2357-SEN-0-2</code>
+</div>
+<button id="btn-share-score" class="secondary-btn btn-compact" type="button" data-i18n="endless.share_btn">Paylaş / Kopyala</button>
+</div>
+<p id="share-feedback" class="share-feedback" aria-live="polite" hidden></p>
+<form id="friend-add-form" class="friend-add-form">
+<input
+id="input-friend-entry"
+class="text-input"
+type="text"
+data-i18n-placeholder="endless.friend_input_placeholder"
+data-i18n-aria="endless.friend_input_aria"
+placeholder="Kod (2357-ECE-6400-4) veya Ad 6400"
+aria-label="Arkadaş skor kodu veya adı ve skoru"
+/>
+<button id="btn-add-friend" class="daily-reward-btn" type="submit" data-i18n="app.add">Ekle</button>
+</form>
+<div id="friends-compare-list" class="friends-compare-list"></div>
+</section>
+</div>
+</main>
+</section>
+<section id="game-view" class="view" data-i18n-aria="app.game_aria" aria-label="Oyun Ekranı" hidden>
+<header class="topbar topbar--compact">
+<div class="topbar__left">
+<button id="btn-back-home" class="icon-btn" type="button" data-i18n-title="app.back_home" data-i18n-aria="app.back_home_aria" title="Ana Ekran" aria-label="Ana Ekrana Dön">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg>
+</button>
+<div class="level-heading">
+<span id="game-mode-kicker" class="level-heading__kicker">Bölüm 1</span>
+<h2 id="game-level-title" class="level-heading__title">Başlangıç</h2>
+</div>
+</div>
+<div class="topbar__actions">
+<button id="btn-lives-game" class="lives-pill lives-pill--compact" type="button" data-i18n-title="topbar.lives_title" data-i18n-aria="topbar.lives_title" title="Can Hakkı" aria-label="Can Hakkı">
+<span class="lives-pill__heart" aria-hidden="true">♥</span>
+<strong id="game-lives-count" class="lives-pill__count">5</strong>
+<span id="game-lives-timer" class="lives-pill__timer" hidden>30:00</span>
+</button>
+<button id="btn-hint" class="icon-btn" type="button" data-i18n-title="topbar.hint_title" data-i18n-aria="topbar.hint_aria" title="İpucu" aria-label="İpucu Göster">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17Q9 15 7 13A7 7 0 1 1 17 13Q15 15 15 17ZM10 21H14M12 17V12M10 10L12 12L14 10"/></svg>
+</button>
+<button id="btn-restart" class="icon-btn" type="button" data-i18n-title="topbar.restart_title" data-i18n-aria="topbar.restart_title" title="Yeniden Başlat" aria-label="Yeniden Başlat">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10A8 8 0 1 1 5 17M4 4V10H10"/></svg>
+</button>
+<button id="btn-sound-game" class="icon-btn" type="button" data-i18n-title="topbar.sound_title" data-i18n-aria="topbar.sound_title" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat"></button>
+<button id="btn-theme-game" class="icon-btn" type="button" data-i18n-title="topbar.theme_title" data-i18n-aria="topbar.theme_title" title="Tema Değiştir" aria-label="Tema Değiştir" hidden></button>
+</div>
+</header>
+<div class="hud-strip">
+<div class="hud-card hud-card--moves">
+<span class="hud-card__label" data-i18n="game.hud_moves">Hamle</span>
+<strong id="hud-moves" class="hud-card__value">18</strong>
+</div>
+<div class="hud-card hud-card--score">
+<span class="hud-card__label"><span data-i18n="game.hud_score">Skor</span> <span id="score-tier"></span></span>
+<div class="hud-score-line">
+<strong id="hud-score" class="hud-card__value">0</strong>
+<span id="hud-target-score" class="hud-card__sub">/ 500</span>
+</div>
+<div class="progress-track" aria-hidden="true">
+<div id="hud-score-bar" class="progress-fill" style="width: 0%"></div>
+</div>
+</div>
+<div id="hud-goals-card" class="hud-card hud-card--goals">
+<span id="hud-goals-label" class="hud-card__label" data-i18n="game.hud_goal">Hedef</span>
+<div class="hud-goals-row">
+<div id="hud-tile-goal-card" class="goal-chip">
+<span id="hud-goal-tile-badge" class="goal-badge">4</span>
+<strong id="hud-goal-count" class="goal-count">0/2</strong>
+</div>
+<div id="hud-ice-goal-card" class="goal-chip" hidden>
+<span id="hud-goal-tile2-badge" class="goal-badge">6</span>
+<strong id="hud-ice-count" class="goal-count">0/2</strong>
+</div>
+</div>
+</div>
+</div>
+<div id="mission-strip" class="mission-strip" aria-live="polite">
+<div class="mission-strip__goal">
+<span id="mission-strip-badge" class="mission-strip__badge">Görev</span>
+<span id="mission-strip-text" class="mission-strip__text">3800 puan · 2× 4 üret</span>
+</div>
+<div id="mission-strip-progress" class="mission-strip__progress" aria-label="Dünya bölüm ilerlemesi">
+<span id="mission-strip-dots" class="mission-strip__dots" aria-hidden="true"></span>
+<span id="mission-strip-step" class="mission-strip__step">1/5</span>
+</div>
+<div class="mission-strip__bar" aria-hidden="true">
+<div id="mission-strip-fill" class="mission-strip__fill" style="width: 0%"></div>
+</div>
+</div>
+<div class="board-stage">
+<div id="world-sky" aria-hidden="true"></div>
+<div id="floating-banner" class="floating-banner" aria-live="polite"></div>
+<div id="board-frame" class="board-frame">
+<div id="board-grid-bg" class="board-grid-bg" aria-hidden="true"></div>
+<div id="board-tiles" class="board-tiles" role="grid" data-i18n-aria="app.board_aria" aria-label="8×8 Sayı Tahtası"></div>
+<div id="board-ice-overlay" class="board-ice-overlay" aria-hidden="true"></div>
+<canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+<div id="floating-scores" class="floating-scores" aria-hidden="true"></div>
+</div>
+</div>
+<div class="booster-dock" data-i18n-aria="boosters.dock_aria" aria-label="Güçlendiriciler">
+<div class="booster-bar">
+<button id="btn-booster-hammer" class="booster-btn" type="button" data-i18n-title="boosters.hammer.title" title="Kır: Seçtiğin tek taşı kırar (hamle harcamaz)">
+<span class="booster-btn__orb booster-btn__orb--hammer" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L13 11M10 5L14 2L22 10L19 13L10 5ZM4 20L6 22L15 13"/></svg>
+<strong id="booster-count-hammer" class="booster-btn__count">1</strong>
+</span>
+<span class="booster-btn__name" data-i18n="boosters.hammer.name">Kır</span>
+<span id="booster-desc-hammer" class="booster-btn__desc" data-i18n="boosters.hammer.short">Tek taşı kırar</span>
+</button>
+<button id="btn-booster-plus" class="booster-btn" type="button" data-i18n-title="boosters.plusOne.title" title="Büyüt: Seçtiğin sayıyı bir üst kata çıkarır (hamle harcamaz)">
+<span class="booster-btn__orb booster-btn__orb--plus" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12L12 5L19 12M5 19L12 12L19 19"/></svg>
+<strong id="booster-count-plus" class="booster-btn__count">1</strong>
+</span>
+<span class="booster-btn__name" data-i18n="boosters.plusOne.name">Büyüt</span>
+<span id="booster-desc-plus" class="booster-btn__desc" data-i18n="boosters.plusOne.short">Üst kata çıkarır</span>
+</button>
+<button id="btn-booster-shuffle" class="booster-btn" type="button" data-i18n-title="boosters.shuffle.title" title="Yenile: Hamle harcamadan tahtayı yeniler">
+<span class="booster-btn__orb booster-btn__orb--shuffle" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H6C11 6 13 18 18 18H21M18 15L21 18L18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9"/></svg>
+<strong id="booster-count-shuffle" class="booster-btn__count">1</strong>
+</span>
+<span class="booster-btn__name" data-i18n="boosters.shuffle.name">Yenile</span>
+<span id="booster-desc-shuffle" class="booster-btn__desc" data-i18n="boosters.shuffle.short">Tahtayı yeniler</span>
+</button>
+<button id="btn-booster-info" class="booster-info-btn" type="button" data-i18n-title="boosters.info_title" data-i18n-aria="boosters.info_aria" title="Joker araçları açıklaması" aria-label="Joker araçları ne işe yarar?">?</button>
+</div>
+<p id="booster-status-hint" class="booster-status" aria-live="polite" data-i18n="boosters.status_default">Jokerler hamle harcamaz · Detay için ?</p>
+</div>
+<aside id="tutorial-coach" class="tutorial-coach tutorial-coach--bottom" role="dialog" data-i18n-aria="tutorial.aria" aria-label="Hızlı Öğretici" hidden>
+<div class="tutorial-coach__top">
+<div id="tutorial-steps-bar" class="tutorial-coach__steps" aria-hidden="true">
+<span class="tutorial-step-seg tutorial-step-seg--active"></span>
+<span class="tutorial-step-seg"></span>
+<span class="tutorial-step-seg"></span>
+</div>
+<span id="tutorial-step-label" class="tutorial-coach__counter">1 / 3</span>
+<button id="btn-tutorial-skip" class="tutorial-coach__skip" type="button" data-i18n="tutorial.skip">Atla</button>
+</div>
+<div id="tutorial-visual" class="tutorial-coach__visual" aria-hidden="true"></div>
+<div class="tutorial-coach__copy">
+<strong id="tutorial-title" class="tutorial-coach__title" data-i18n="tutorial.step1_title">Aynı Sayıları Birleştir</strong>
+<p id="tutorial-body" class="tutorial-coach__body" data-i18n="tutorial.step1_body">Yan yana 3 aynı sayıyı kaydırıp eşleştir, bir üst kata büyüsün!</p>
+</div>
+<div class="tutorial-coach__actions">
+<button id="btn-tutorial-next" class="primary-btn tutorial-coach__cta" type="button" data-i18n="tutorial.next">İleri →</button>
+</div>
+</aside>
+</section>
+</div>
+<dialog id="dialog-blitz-over" class="modal">
+<div class="modal__box modal__box--center">
+<div class="mechanic-intro-icon" aria-hidden="true">⏱️</div>
+<h3 id="blitz-over-title" data-i18n="blitz.time_up_title">Süre Doldu!</h3>
+<p id="blitz-over-subtitle" class="muted-text"></p>
+<div class="result-stats">
+<div class="result-stat">
+<span class="muted-text" data-i18n="game.hud_score">Skor</span>
+<strong id="blitz-over-score">0</strong>
+</div>
+<div class="result-stat">
+<span class="muted-text" data-i18n="blitz.stat_best">Blitz Rekoru</span>
+<strong id="blitz-over-best">0</strong>
+</div>
+</div>
+<p id="blitz-over-stars" class="blitz-stars-pill"></p>
+<div class="modal__actions">
+<button id="btn-blitz-ad-extra" class="primary-btn blitz-ad-btn" type="button" data-i18n="blitz.ad_btn">🎬 Reklam İzle +15 Saniye Kazan</button>
+<button id="btn-blitz-replay" class="secondary-btn" type="button" data-i18n="blitz.replay_btn">Tekrar Oyna</button>
+<button id="btn-blitz-home" class="secondary-btn" type="button" data-i18n="app.back_home">Ana Ekran</button>
+</div>
+</div>
+</dialog>
+<dialog id="dialog-mechanic-intro" class="modal">
+<div class="modal__box modal__box--center">
+<div class="modal__top-row">
+<span class="pill-tag pill-tag--world" data-i18n="mechanics.new_badge">✨ Yeni Özellik</span>
+<button class="icon-btn modal-close" type="button" data-close-dialog="dialog-mechanic-intro" data-i18n-aria="app.close" aria-label="Kapat">✕</button>
+</div>
+<div id="mechanic-intro-icon" class="mechanic-intro-icon" aria-hidden="true">❄️</div>
+<h3 id="mechanic-intro-title">Buzlu / Zincirli Taş</h3>
+<p id="mechanic-intro-desc" class="muted-text"></p>
+<button class="primary-btn" type="button" data-close-dialog="dialog-mechanic-intro" data-i18n="app.got_it">Anladım</button>
+</div>
+</dialog>
+<dialog id="dialog-level-preview" class="modal">
+<div class="modal__box modal__box--center">
+<div class="modal__top-row">
+<span id="preview-world-pill" class="pill-tag pill-tag--world">Asal Sayılar Ormanı</span>
+<button class="icon-btn modal-close" type="button" data-close-dialog="dialog-level-preview" aria-label="Kapat">✕</button>
+</div>
+<div class="preview-header-visual">
+<div id="preview-symbol" class="preview-symbol" aria-hidden="true">ℕ</div>
+<div class="preview-shape-wrap">
+<div id="preview-shape-grid" class="preview-shape-grid" aria-hidden="true"></div>
+<span id="preview-shape-name" class="preview-shape-name">Tam Kare</span>
+</div>
+</div>
+<div id="preview-stars" class="win-stars" aria-label="Bölüm yıldızları">☆☆☆</div>
+<h3 id="preview-title">Bölüm 1 — Orman Kapısı</h3>
+<p id="preview-story" class="preview-story">İlk sayılar uyanıyor; ormanın kapısını tek tek katlayarak aç.</p>
+<div class="preview-goals">
+<div class="preview-goal-item">
+<span class="muted-text" data-i18n="dialogs.preview_moves">Hamle</span>
+<strong id="preview-moves">18</strong>
+</div>
+<div class="preview-goal-item">
+<span class="muted-text" data-i18n="dialogs.preview_score">Hedef Skor</span>
+<strong id="preview-score">500</strong>
+</div>
+<div id="preview-tile-item" class="preview-goal-item">
+<span class="muted-text" data-i18n="dialogs.preview_tile">Üretilecek</span>
+<strong id="preview-tile">2× 4</strong>
+</div>
+<div id="preview-ice-item" class="preview-goal-item" hidden>
+<span class="muted-text" data-i18n="dialogs.preview_tile2">Hedef 2</span>
+<strong id="preview-ice">2× 6</strong>
+</div>
+</div>
+<div class="star-goals" id="preview-thresholds"></div>
+<p id="preview-lives-warning" class="lives-warning" data-i18n="dialogs.preview_no_lives" hidden>Canın kalmadı! Oynamak için can doldur veya yenilenmesini bekle.</p>
+<button id="btn-preview-play" class="primary-btn" type="button" data-i18n="app.play">Oyna</button>
+</div>
+</dialog>
+<dialog id="dialog-lives" class="modal">
+<div class="modal__box modal__box--center">
+<div class="modal__top-row">
+<span class="pill-tag pill-tag--heart" data-i18n="dialogs.lives_tag">Can Hakkı</span>
+<button class="icon-btn modal-close" type="button" data-close-dialog="dialog-lives" data-i18n-aria="app.close" aria-label="Kapat">✕</button>
+</div>
+<div id="lives-hearts-row" class="lives-hearts-row" aria-label="Mevcut canlar"></div>
+<h3 id="lives-modal-title">5 / 5 Can</h3>
+<p id="lives-modal-desc" class="muted-text" data-i18n="dialogs.lives_full_desc">Tüm canların dolu! Bölümlere hemen başlayabilirsin.</p>
+<div class="modal__actions">
+<button id="btn-refill-lives" class="primary-btn" type="button" data-i18n="dialogs.lives_refill_btn">Ücretsiz Can Doldur (+5 ♥)</button>
+<button id="btn-lives-endless" class="secondary-btn" type="button" data-i18n="dialogs.lives_endless_btn">Sonsuz Mod Oyna (Can Harcamaz)</button>
+</div>
+</div>
+</dialog>
+<dialog id="dialog-how-to" class="modal">
+<div class="modal__box">
+<div class="modal__header">
+<h3 data-i18n="dialogs.howto_title">Nasıl Oynanır?</h3>
+<button class="icon-btn modal-close" type="button" data-close-dialog="dialog-how-to" data-i18n-aria="app.close" aria-label="Kapat">✕</button>
+</div>
+<div class="howto-list">
+<div class="howto-row">
+<span class="howto-badge howto-badge--merge">×9</span>
+<div>
+<strong data-i18n="dialogs.howto_1_title">2’den 13’e çarpım tabloları</strong>
+<p data-i18n-html="dialogs.howto_1_html">İlk beş bölümde <b>2, 4, 6…</b> ile başla. Her beş bölümde bir sonraki tabloya geç. Son dünyada <b>13, 26, 39…</b> ile oyna. Aynı üç sayıyı eşleştirerek bir sonraki katı oluştur.</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--square">⚡</span>
+<div>
+<strong data-i18n="dialogs.howto_2_title">Büyük Sayı = Kontrollü Güç!</strong>
+<p data-i18n-html="dialogs.howto_2_html">5. kattan itibaren ürettiğin büyük taşlar etrafındaki küçük taşları temizler; büyük taşlarına asla zarar vermez!</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--prism">✦</span>
+<div>
+<strong data-i18n="dialogs.howto_3_title">2×2 Kare, 4'lü ve 5'li Taşlar</strong>
+<p data-i18n-html="dialogs.howto_3_html"><b>2×2 kare</b> +80 bonus verir. <b>4'lü sıra</b> satır/sütun, <b>L/T</b> ise tek bir üst kat taşı oluşturur. <b>5 taş yan yana</b> gelince ∞ jokeri oluşur. Jokeri komşu bir sayıya kaydır. Tahtada o sayıyı taşıyan tüm taşlar bir sonraki kata çıkar ve joker kaybolur.</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--booster">🔨</span>
+<div>
+<strong data-i18n="dialogs.howto_4_title">Joker Araçları &amp; Can Hakkı (♥)</strong>
+<p data-i18n-html="dialogs.howto_4_html"><b>Kır</b> tek taşı kırar, <b>Büyüt</b> seçtiğin taşı bir üst kata çıkarır, <b>Yenile</b> tahtayı yeniler — hiçbiri hamle harcamaz. Stok <b>0</b> olduğunda ilgili araç pasif görünür; <b>3. Günlük Hediye</b> veya <b>25★ Yıldız Sandığı</b> ile yeni stok kazanılır.</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--a11y">◆</span>
+<div>
+<strong data-i18n="dialogs.howto_5_title">Renk Erişilebilirliği &amp; Taş Desenleri</strong>
+<p data-i18n-html="dialogs.howto_5_html">Her kat farklı köşe simgesi (● ▲ ■ ◆ ★ ⬡) ve doku taşır; sayılar renklerden bağımsız da okunur. İstersen aşağıdan desen vurgusunu artırabilirsin.</p>
+</div>
+</div>
+</div>
+<div class="a11y-toggle-row">
+<div>
+<strong data-i18n="dialogs.a11y_title">Yüksek Kontrast Desen Modu</strong>
+<p class="muted-text" data-i18n="dialogs.a11y_desc">Taş desenlerini ve köşe simgelerini belirginleştirir.</p>
+</div>
+<button id="btn-a11y-modal" class="secondary-btn a11y-toggle-btn" type="button" aria-pressed="false" data-i18n="dialogs.a11y_off">Kapalı</button>
+</div>
+<div class="scoring-box">
+<h4 class="scoring-box__title" data-i18n="dialogs.tips_title">Kısa İpuçları</h4>
+<ul class="scoring-box__list">
+<li><span data-i18n="dialogs.tip_1_label">Büyük Kat Güçleri</span><strong data-i18n="dialogs.tip_1_val">+ / 3×3 / Satır ve sütun</strong></li>
+<li><span data-i18n="dialogs.tip_2_label">Büyük Taş Koruması</span><strong data-i18n="dialogs.tip_2_val">Yalnızca küçük taşlar temizlenir</strong></li>
+<li><span data-i18n="dialogs.tip_3_label">Artan Her Hamle</span><strong data-i18n="dialogs.tip_3_val">+150 Puan</strong></li>
+</ul>
+</div>
+<div class="modal__actions">
+<button id="btn-replay-tutorial" class="secondary-btn" type="button" data-i18n="dialogs.replay_tutorial">30 sn Hızlı Öğreticiyi Başlat</button>
+<button class="primary-btn modal__cta" type="button" data-close-dialog="dialog-how-to" data-i18n="app.got_it">Anladım</button>
+</div>
+</div>
+</dialog>
+<dialog id="dialog-boosters" class="modal">
+<div class="modal__box">
+<div class="modal__header">
+<h3 data-i18n="boosters.dialog_title">Joker Araçları</h3>
+<button class="icon-btn modal-close" type="button" data-close-dialog="dialog-boosters" data-i18n-aria="app.close" aria-label="Kapat">✕</button>
+</div>
+<div class="howto-list">
+<div class="howto-row">
+<span class="howto-badge howto-badge--line">🔨</span>
+<div>
+<strong><span data-i18n="boosters.hammer.name">Kır</span> <span id="dialog-booster-stock-hammer" class="booster-stock-pill">Stok: 1</span></strong>
+<p data-i18n="boosters.hammer.long">Seçtiğin tek taşı kırıp temizler. Önünü kapatan tek taşı kaldırmak için idealdir, hamle harcamaz.</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--merge">⬆</span>
+<div>
+<strong><span data-i18n="boosters.plusOne.name">Büyüt</span> <span id="dialog-booster-stock-plus" class="booster-stock-pill">Stok: 1</span></strong>
+<p data-i18n="boosters.plusOne.long">Seçtiğin sayı taşını doğrudan bir üst kata büyütür (ör. 4→8 veya 8→12), hamle harcamaz.</p>
+</div>
+</div>
+<div class="howto-row">
+<span class="howto-badge howto-badge--prism">🔀</span>
+<div>
+<strong><span data-i18n="boosters.shuffle.name">Yenile</span> <span id="dialog-booster-stock-shuffle" class="booster-stock-pill">Stok: 1</span></strong>
+<p data-i18n="boosters.shuffle.long">Tahtadaki tüm taşların yerini yeniden düzenler ve hamle harcamadan yeni eşleşmeler açar.</p>
+</div>
+</div>
+</div>
+<div class="booster-empty-note">
+<strong data-i18n="boosters.empty_note_title">0 stokta neden pasif olur?</strong>
+<p id="dialog-booster-empty-explain" data-i18n-html="boosters.empty_note_html">Bir aracın stoğu <b>0</b>'a indiğinde kullanım hakkın kalmadığı için soluk/pasif görünür. <b>Her 3. Günlük Hediye</b> veya ana ekrandaki <b>25★ Yıldız Sandığı</b> ödülleriyle yeni Kır, Büyüt ve Yenile stoğu kazanabilirsin.</p>
+</div>
+<button class="primary-btn modal__cta" type="button" data-close-dialog="dialog-boosters" data-i18n="app.ok">Tamam</button>
+</div>
+</dialog>
+<dialog id="dialog-win" class="modal">
+<div class="modal__box modal__box--center">
+<div id="win-stars" class="win-stars" aria-label="Kazanılan yıldızlar"></div>
+<h3 id="win-title" data-i18n="dialogs.win_title">Bölüm Tamamlandı!</h3>
+<p id="win-subtitle" class="muted-text">Harika bir seri yakaladın.</p>
+<div class="modal-stat-pill">
+<span data-i18n="game.hud_score">Skor</span>
+<strong id="win-score">0</strong>
+</div>
+<div class="modal__actions">
+<div class="star-goals" id="win-thresholds"></div>
+<button class="secondary-btn" id="play-for-stars" type="button" hidden></button>
+<button id="btn-next-level" class="primary-btn" type="button" data-i18n="dialogs.win_next_btn">Sonraki Bölüm</button>
+<div class="modal__subactions">
+<button id="btn-win-replay" class="secondary-btn" type="button" data-i18n="dialogs.win_replay_btn">Tekrar Oyna</button>
+<button id="btn-win-home" class="ghost-btn" type="button" data-i18n="dialogs.win_home_btn">Harita</button>
+</div>
+</div>
+</div>
+</dialog>
+<dialog id="dialog-lose" class="modal">
+<div class="modal__box modal__box--center">
+<div class="heart-lost-pill" aria-label="-1 ♥">-1 ♥</div>
+<h3 data-i18n="dialogs.lose_title">Hamle Bitti</h3>
+<p id="lose-subtitle" class="muted-text" data-i18n="dialogs.lose_default">Hedefe çok yaklaştın! Tekrar dene.</p>
+<div class="lose-stats-row">
+<div class="modal-stat-pill">
+<span data-i18n="game.hud_score">Skor</span>
+<strong id="lose-score">0</strong>
+</div>
+<div class="modal-stat-pill">
+<span data-i18n="dialogs.lose_lives_left">Kalan Can</span>
+<strong id="lose-lives-left">4 / 5 ♥</strong>
+</div>
+</div>
+<div class="modal__actions">
+<button id="btn-lose-retry" class="primary-btn" type="button" data-i18n="dialogs.lose_retry_btn">Tekrar Dene</button>
+<button id="btn-lose-home" class="ghost-btn" type="button" data-i18n="dialogs.win_home_btn">Harita</button>
+</div>
+</div>
+</dialog>
+</body>
+</html>
