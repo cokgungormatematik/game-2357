@@ -16,8 +16,8 @@ rel="icon"
 type="image/svg+xml"
 href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
 />
-<link rel="stylesheet" href="katla-7db5063fe4a8802b.css" />
-<script defer src="katla-fa64195393de6a7a.js"></script>
+<link rel="stylesheet" href="katla-1690ebefdcd99707.css" />
+<script defer src="katla-a4196eb6040ca740.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
 window.addEventListener('load', function () {
@@ -446,8 +446,9 @@ aria-label="Arkadaş skor kodu veya adı ve skoru"
 </div>
 </div>
 <p id="blitz-over-stars" class="blitz-stars-pill"></p>
+<p id="blitz-ad-status" class="blitz-ad-status muted-text" aria-live="polite" hidden></p>
 <div class="modal__actions">
-<button id="btn-blitz-ad-extra" class="primary-btn blitz-ad-btn" type="button" data-i18n="blitz.ad_btn">🎬 Reklam İzle +15 Saniye Kazan</button>
+<button id="btn-blitz-ad-extra" class="primary-btn blitz-ad-btn" type="button" data-i18n="blitz.ad_btn" hidden>🎬 Reklam İzle +15 Saniye Kazan</button>
 <button id="btn-blitz-replay" class="secondary-btn" type="button" data-i18n="blitz.replay_btn">Tekrar Oyna</button>
 <button id="btn-blitz-home" class="secondary-btn" type="button" data-i18n="app.back_home">Ana Ekran</button>
 </div>
@@ -513,6 +514,7 @@ aria-label="Arkadaş skor kodu veya adı ve skoru"
 <div id="lives-hearts-row" class="lives-hearts-row" aria-label="Mevcut canlar"></div>
 <h3 id="lives-modal-title">5 / 5 Can</h3>
 <p id="lives-modal-desc" class="muted-text" data-i18n="dialogs.lives_full_desc">Tüm canların dolu! Bölümlere hemen başlayabilirsin.</p>
+<p id="lives-ad-status" class="ad-status-note" hidden></p>
 <div class="modal__actions">
 <button id="btn-refill-lives" class="primary-btn" type="button" data-i18n="dialogs.lives_refill_btn">Ücretsiz Can Doldur (+5 ♥)</button>
 <button id="btn-lives-endless" class="secondary-btn" type="button" data-i18n="dialogs.lives_endless_btn">Sonsuz Mod Oyna (Can Harcamaz)</button>
@@ -568,6 +570,13 @@ aria-label="Arkadaş skor kodu veya adı ve skoru"
 <p class="muted-text" data-i18n="dialogs.a11y_desc">Taş desenlerini ve köşe simgelerini belirginleştirir.</p>
 </div>
 <button id="btn-a11y-modal" class="secondary-btn a11y-toggle-btn" type="button" aria-pressed="false" data-i18n="dialogs.a11y_off">Kapalı</button>
+</div>
+<div id="privacy-options-row" class="a11y-toggle-row" hidden>
+<div>
+<strong data-i18n="dialogs.privacy_options_title">Reklam Gizlilik Tercihleri</strong>
+<p class="muted-text" data-i18n="dialogs.privacy_options_desc">Reklam rıza tercihlerini istediğin zaman güncelleyebilir veya geri çekebilirsin.</p>
+</div>
+<button id="btn-privacy-options" class="secondary-btn a11y-toggle-btn" type="button" data-i18n="dialogs.privacy_options_btn">Yönet</button>
 </div>
 <div class="scoring-box">
 <h4 class="scoring-box__title" data-i18n="dialogs.tips_title">Kısa İpuçları</h4>
@@ -654,7 +663,9 @@ aria-label="Arkadaş skor kodu veya adı ve skoru"
 <strong id="lose-lives-left">4 / 5 ♥</strong>
 </div>
 </div>
+<p id="lose-ad-status" class="ad-status-note" hidden></p>
 <div class="modal__actions">
+<button id="btn-lose-ad-moves" class="primary-btn" type="button" hidden data-i18n="dialogs.lose_ad_moves_btn">🎬 Reklam İzle (+5 Hamle)</button>
 <button id="btn-lose-retry" class="primary-btn" type="button" data-i18n="dialogs.lose_retry_btn">Tekrar Dene</button>
 <button id="btn-lose-home" class="ghost-btn" type="button" data-i18n="dialogs.win_home_btn">Harita</button>
 </div>
