@@ -16,8 +16,8 @@ rel="icon"
 type="image/svg+xml"
 href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231B2130'/%3E%3Crect x='6' y='6' width='24' height='24' rx='7' fill='%233B82F6'/%3E%3Crect x='34' y='6' width='24' height='24' rx='7' fill='%2310B981'/%3E%3Crect x='6' y='34' width='24' height='24' rx='7' fill='%238B5CF6'/%3E%3Crect x='34' y='34' width='24' height='24' rx='7' fill='%2306B6D4'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E2%3C/text%3E%3Ctext x='46' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E3%3C/text%3E%3Ctext x='18' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E5%3C/text%3E%3Ctext x='46' y='52' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='16' fill='%23FFF'%3E7%3C/text%3E%3C/svg%3E"
 />
-<link rel="stylesheet" href="katla-1690ebefdcd99707.css" />
-<script defer src="katla-2bc08e6158625f7c.js"></script>
+<link rel="stylesheet" href="katla-4a45f97252831832.css" />
+<script defer src="katla-603c79c402512c81.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
 window.addEventListener('load', function () {
@@ -28,9 +28,44 @@ navigator.serviceWorker.register('./sw.js').catch(function () {});
 </head>
 <body>
 <div id="app" class="app-shell">
-<section id="home-view" class="view view--active" data-i18n-aria="app.home_aria" aria-label="Ana Ekran">
+<section id="splash-view" class="view splash-view" data-i18n-aria="app.home_aria" aria-label="Ana Ekran">
+<div class="splash-topbar">
+<button id="btn-lang-splash" class="icon-btn lang-btn" type="button" data-i18n="app.lang_code" data-i18n-title="app.lang_toggle_title" data-i18n-aria="app.lang_toggle_title" title="Dil Değiştir" aria-label="Dil Değiştir">TR</button>
+<button id="btn-sound-splash" class="icon-btn" type="button" data-i18n-title="topbar.sound_title" data-i18n-aria="topbar.sound_title" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat"></button>
+<button id="btn-theme-splash" class="icon-btn" type="button" data-i18n-title="topbar.theme_title" data-i18n-aria="topbar.theme_title" title="Tema Değiştir" aria-label="Tema Değiştir"></button>
+</div>
+<div class="splash-center">
+<div class="splash-logo" aria-hidden="true">
+<span class="brand__cube brand__cube--2">2</span>
+<span class="brand__cube brand__cube--3">3</span>
+<span class="brand__cube brand__cube--5">5</span>
+<span class="brand__cube brand__cube--7">7</span>
+</div>
+<h1 class="splash-title" data-i18n="app.title">2357 Katla</h1>
+<p class="splash-subtitle" data-i18n="app.subtitle">Eşleştir · Katla · Rekor Kır</p>
+<div class="splash-actions" role="navigation" data-i18n-aria="modes.aria" aria-label="Oyun Modları">
+<button id="btn-splash-adventure" class="splash-card splash-card--adventure" type="button">
+<span class="splash-card__icon" aria-hidden="true">🗺️</span>
+<span class="splash-card__body">
+<strong class="splash-card__title" data-i18n="modes.adventure">Macera</strong>
+<span class="splash-card__meta" data-i18n="modes.adventure_meta">60+ Bölüm · ∞</span>
+</span>
+<span class="splash-card__arrow" aria-hidden="true">→</span>
+</button>
+<button id="btn-splash-endless" class="splash-card splash-card--endless" type="button">
+<span class="splash-card__icon" aria-hidden="true">∞</span>
+<span class="splash-card__body">
+<strong class="splash-card__title" data-i18n="modes.endless">Sonsuz Mod</strong>
+<span class="splash-card__meta" data-i18n="modes.challenge_badge">Meydan Okuma</span>
+</span>
+<span class="splash-card__arrow" aria-hidden="true">→</span>
+</button>
+</div>
+</div>
+</section>
+<section id="home-view" class="view view--active" hidden data-i18n-aria="app.home_aria" aria-label="Ana Ekran">
 <header class="topbar">
-<div class="brand">
+<div id="btn-home-to-splash" class="brand brand--clickable" role="button" tabindex="0">
 <div class="brand__badge" aria-hidden="true">
 <span class="brand__cube brand__cube--2">2</span>
 <span class="brand__cube brand__cube--3">3</span>
@@ -96,33 +131,6 @@ navigator.serviceWorker.register('./sw.js').catch(function () {});
 </svg>
 </button>
 </article>
-<button id="club-open" class="practice-action"><span lang="tr">♛ Kulüp · Tek Hamle ve Haftalık Lig</span><span lang="en">♛ Club · One Move &amp; Weekly League</span></button>
-<dialog id="club69" class="box56" aria-labelledby="club-title">
-<form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
-<h2 id="club-title">2357 · <span lang="tr">Kulüp</span><span lang="en">Club</span></h2>
-<div id="club-body"></div>
-</dialog>
-<button id="practice-open" class="practice-action" type="button"><span lang="tr">Matematik Ustası · Sınıf çalışması</span><span lang="en">Math Master · Classroom practice</span></button>
-<dialog id="practice" aria-labelledby="practice-title">
-<form method="dialog"><button aria-label="Kapat / Close">✕</button></form>
-<h2 id="practice-title"><span lang="tr">Matematik Ustası</span><span lang="en">Math Master</span></h2>
-<div id="practice-body" aria-live="polite"></div>
-</dialog>
-<div class="bar56">
-<button id="open-profile">☆ <span lang="tr">Profil ve rozetler</span><span lang="en">Profile & badges</span></button>
-</div>
-<dialog id="profile" class="box56" aria-labelledby="profile-title"><form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
-<h2 id="profile-title"><span lang="tr">Profilim</span><span lang="en">My profile</span></h2>
-<p id="profile-stats"></p><h3 id="profile-total"></h3>
-<p><span lang="tr">Bir tablo seç ve sayı rotasını tamamla. Rozetler bu cihazda saklanır.</span><span lang="en">Pick a table to solve its trail. Badges are saved on this device.</span></p>
-<div id="profile-worlds" class="grid56"></div>
-</dialog>
-<dialog id="trail" class="box56" aria-labelledby="trail-title"><form method="dialog"><button class="x56" aria-label="Kapat / Close">✕</button></form>
-<h2 id="trail-title"></h2><p id="trail-clue"></p>
-<div id="trail-board" class="grid56"></div>
-<p id="trail-message" role="status"></p>
-<button id="trail-replay" hidden><span lang="tr">Yeniden oyna</span><span lang="en">Play again</span></button>
-</dialog>
 <details class="extras"><summary><span lang="tr">Ödüller ve tahta temaları</span><span lang="en">Rewards and board themes</span></summary>
 <div id="daily-reward-bar" class="daily-reward-bar">
 <div class="daily-reward-bar__info">
@@ -132,7 +140,10 @@ navigator.serviceWorker.register('./sw.js').catch(function () {});
 <p id="daily-reward-desc" class="daily-reward-bar__desc" data-i18n="home.daily_ready_desc">Her gün giriş yap, ücretsiz +1 joker kazan.</p>
 </div>
 </div>
+<div class="daily-reward-actions">
 <button id="btn-claim-daily" class="daily-reward-btn" type="button" data-i18n="home.daily_claim_btn">Hediyeyi Al</button>
+<button id="btn-daily-ad-double" class="daily-ad-btn" type="button" hidden>🎬 ×2 (+1)</button>
+</div>
 </div>
 <section id="cosmetic-bar" class="card cosmetic-card" data-i18n-aria="home.cosmetic_title" aria-label="Kozmetik Tahta Temaları">
 <div class="cosmetic-card__header">
@@ -259,41 +270,22 @@ navigator.serviceWorker.register('./sw.js').catch(function () {});
 </div>
 <span id="leaderboard-week-pill" class="pill-tag pill-tag--world">Bu Hafta</span>
 </div>
+<div id="lb-league-bar" class="lb-league-bar">
+<div class="lb-league-top">
+<span id="lb-league-badge" class="lb-league-badge">🥉 Bronz</span>
+<span id="lb-reset-timer" class="lb-reset-pill">⏳ 3g 0s</span>
+</div>
+<p id="lb-league-next" class="lb-league-next muted-text"></p>
+<div class="lb-league-track" aria-hidden="true">
+<div id="lb-league-fill" class="lb-league-fill" style="width: 0%"></div>
+</div>
+</div>
 <div class="player-name-row">
 <label for="input-player-name" class="muted-text" data-i18n="endless.player_name_label">Oyuncu adın:</label>
 <input id="input-player-name" class="text-input text-input--sm" type="text" maxlength="16" data-i18n-placeholder="endless.player_name_placeholder" placeholder="Adın (ör. Ali)" />
 <button id="btn-save-player-name" class="secondary-btn btn-compact" type="button" data-i18n="app.save">Kaydet</button>
 </div>
 <ol id="weekly-leaderboard-list" class="leaderboard-list"></ol>
-</section>
-<section id="friends-compare-card" class="card friends-card" data-i18n-aria="endless.friends_title" aria-label="Arkadaşlarla Skor Karşılaştırma">
-<div class="section-header">
-<div>
-<h3 class="section-title" data-i18n="endless.friends_title">🤝 Arkadaşlarla Skor Karşılaştır</h3>
-<p class="muted-text" data-i18n="endless.friends_desc">Skor kodunu paylaş veya arkadaşının kodunu ekleyip yarış!</p>
-</div>
-</div>
-<div class="share-code-box">
-<div class="share-code-box__left">
-<span class="mini-stat__label" data-i18n="endless.share_code_label">Senin Skor Kodun</span>
-<code id="my-share-code" class="share-code-value">2357-SEN-0-2</code>
-</div>
-<button id="btn-share-score" class="secondary-btn btn-compact" type="button" data-i18n="endless.share_btn">Paylaş / Kopyala</button>
-</div>
-<p id="share-feedback" class="share-feedback" aria-live="polite" hidden></p>
-<form id="friend-add-form" class="friend-add-form">
-<input
-id="input-friend-entry"
-class="text-input"
-type="text"
-data-i18n-placeholder="endless.friend_input_placeholder"
-data-i18n-aria="endless.friend_input_aria"
-placeholder="Kod (2357-ECE-6400-4) veya Ad 6400"
-aria-label="Arkadaş skor kodu veya adı ve skoru"
-/>
-<button id="btn-add-friend" class="daily-reward-btn" type="submit" data-i18n="app.add">Ekle</button>
-</form>
-<div id="friends-compare-list" class="friends-compare-list"></div>
 </section>
 </div>
 </main>
